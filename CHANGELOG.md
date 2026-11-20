@@ -24,6 +24,7 @@
 - `PRD.md` v3.1 → v3.2 — mục 2.2, 3.1, 3.6: cập nhật phân quyền & yêu cầu chức năng cho Danh mục Nhân sự (`Users`) và tùy chọn 1-Click tháo linh kiện hỏng khi hoàn tất sửa chữa — Lý do: đồng bộ yêu cầu nghiệp vụ — Ảnh hưởng: Phase 1B, 4, 6.
 - `UI-DESIGN.md` v3.1 → v3.2 — mục 3, 4.4: thêm `<AppErrorBoundary>` vào bảng component `design-system/`, bổ sung wireframe quản lý Danh mục Nhân sự và checkbox tháo linh kiện hỏng trên Modal `/repairs` — Lý do: đồng bộ giao diện — Ảnh hưởng: T2.7, T4.1, T6.3.
 - `IMPLEMENTATION-PLAN.md` v5.2 → v5.3 — mục T1.8, T1.9, T1.13, T2.3, T2.5, T2.7, T4.1, T6.1, T6.3: cập nhật chi tiết thực thi & tiêu chí nghiệm thu cho toàn bộ các bổ sung trên — Lý do: kế hoạch thi công khớp 100% với đặc tả v3.2 — Ảnh hưởng: Phase 1B, 2A, 2B, 4, 6.
+- `PROMPTS-PLAYBOOK.md` v1.0 (MỚI) — tạo sổ tay tổng hợp toàn bộ Prompt Copy-Paste 1-Click & Model khuyến nghị cho cả 11 Giai đoạn (`Phase 0 → Phase 8`), 33 Task lẻ (`T0.1 → T8.3`, gồm cả phương án tách đôi `Phase 1B`) và 3 mẫu điều khiển nhanh (`Duyệt Gate`, `SOP-D`, `SOP-A`) — Lý do: giúp chủ dự án copy-paste trực tiếp khi mở đoạn chat mới cho từng Phase/Task — Ảnh hưởng: điều phối thi công toàn dự án.
 - `CHANGELOG.md` — thêm mục `[3.0.3-plan]` này.
 
 ---
