@@ -1,0 +1,50 @@
+[
+  {
+    "tableName": "Departments",
+    "rowCountVal": "41"
+  },
+  {
+    "tableName": "DeviceAssignments",
+    "rowCountVal": "415"
+  },
+  {
+    "tableName": "Devices",
+    "rowCountVal": "410"
+  },
+  {
+    "tableName": "Devices_HardwareUnits",
+    "rowCountVal": "2123"
+  },
+  {
+    "tableName": "DeviceTypes",
+    "rowCountVal": "6"
+  },
+  {
+    "tableName": "Hardwares",
+    "rowCountVal": "121"
+  },
+  {
+    "tableName": "HardwareTypes",
+    "rowCountVal": "8"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "rowCountVal": "2154"
+  },
+  {
+    "tableName": "RepairReportDetails",
+    "rowCountVal": "0"
+  },
+  {
+    "tableName": "Repairs",
+    "rowCountVal": "0"
+  },
+  {
+    "tableName": "Sessions",
+    "rowCountVal": "4277"
+  },
+  {
+    "tableName": "Users",
+    "rowCountVal": "11"
+  }
+]

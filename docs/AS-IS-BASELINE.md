@@ -1,10 +1,10 @@
 # 7. AS-IS-BASELINE.md — Hiện trạng Thực tế của Hệ thống (DB + Code)
 
 > **Dự án:** Hệ thống Quản lý Thiết bị CNTT (`QuanLyThietBiCNTT`)  
-> **Phiên bản:** 1.2 (Đồng bộ tag `pre-v3.0`, nhánh `feature/v3.0`, lộ trình dọn SP tại `Gate 8`, và đã dọn sạch IP/mật khẩu cứng trong `ecosystem.config.cjs` đạt `0` findings với `self-audit.mjs --all`)  
-> **Cập nhật lần cuối:** 2026-11-20  
-> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.2-plan]`  
-> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng (Code + Schema + Preflight); chờ hoàn thành T0.1 (tạo DB `_DEV` & tag `pre-v3.0`) trước khi chạy migration Phase 1.
+> **Phiên bản:** 1.3 (Hoàn tất Phase 0: đã tạo DB `QuanLyThietBiCNTT_DEV`, 2 login `qltb_migrator`/`qltb_app`, tag `pre-v3.0`, nhánh `feature/v3.0`, xuất nguyên trạng `db/sql/baseline/` và runner `scripts/migrate.js`)  
+> **Cập nhật lần cuối:** 2026-11-27  
+> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase0]`  
+> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng & toàn bộ Phase 0 (`T0.1–T0.3`); chờ duyệt `🔒 GATE 0` để mở Phase 1A.
 
 > [!CAUTION]
 > **Tài liệu này mô tả cái ĐANG CÓ, không phải cái sẽ làm.**
@@ -32,10 +32,10 @@
 | Triển khai hiện tại | IIS Reverse Proxy (`web.config` đang khai báo chồng chéo handler `iisnode` với `maxConcurrentRequests="1"` + URL Rewrite Proxy về `localhost:3000`) và PM2 (`ecosystem.config.cjs`, `exec_mode: "fork"`, `instances: 1`, `APP_BASE_PATH: "/QuanLyThietBiCNTT"` — **đã xóa IP & mật khẩu DB plaintext khỏi file cấu hình để đọc từ `.env`; cần đổi mật khẩu SQL login cũ khi tạo `qltb_app` ở `T0.1`**) | ☑ |
 | Phiên bản SQL Server & compatibility level | **Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64) Developer Edition**, `compatibility_level = 140` (hỗ trợ đầy đủ `CREATE OR ALTER`, `STRING_AGG`, `STRING_SPLIT`, `Filtered Unique Index`, `Table-Valued Parameters`) | ☑ |
 | Tên DB Production | `QuanLyThietBiCNTT` | ☑ |
-| DB DEV (`QuanLyThietBiCNTT_DEV`) & Restore backup | Chưa khởi tạo — thực hiện ở Task `T0.1` | ☐ |
-| Login `qltb_migrator` & `qltb_app` trên DEV | Chưa tạo — thực hiện ở Task `T0.1` | ☐ |
+| DB DEV (`QuanLyThietBiCNTT_DEV`) & Restore backup | Đã khởi tạo từ backup `QuanLyThietBiCNTT` (khớp 100% số dòng 12/12 bảng, `compatibility_level = 140`) và xuất baseline vào `db/sql/baseline/` | ☑ |
+| Login `qltb_migrator` & `qltb_app` trên DEV | Đã tạo & phân quyền đúng (`qltb_migrator`: `db_owner`; `qltb_app`: `EXECUTE ON SCHEMA::dbo` + CRUD `dbo.Sessions`) | ☑ |
 | LibreOffice trên máy phát triển local | Không cài tại đường dẫn mặc định `C:\Program Files\LibreOffice\program\soffice.exe` trên máy dev hiện tại (cài trên máy chủ chạy Node/Production theo `LIBREOFFICE_PATH`) | ☑ |
-| Git & Tag `pre-v3.0` | Repo có thư mục `.git`; cần commit bộ tài liệu v3.0, tạo tag `pre-v3.0` & nhánh `feature/v3.0` ở Task `T0.1` | ☐ |
+| Git & Tag `pre-v3.0` | Đã thêm `C:\Program Files\Git\cmd` vào `PATH`, commit tài liệu v3.0 (`4c91849`), tạo tag `pre-v3.0` và chuyển sang nhánh `feature/v3.0` | ☑ |
 
 ---
 
@@ -170,4 +170,4 @@ public/styles/main.css ; public/images/ (logo, nền bệnh viện, các icon PN
 ## 5. Phê duyệt Baseline (Điều kiện mở Phase 1)
 - ☑ Đã hoàn thành khảo sát 100% số liệu, schema, SP và source code thật (0 ô `CHƯA XÁC MINH`).
 - ☑ Chủ dự án đã duyệt toàn bộ quyết định bổ sung & xử lý Gap List `G1–G19` trong phiên 2026-11-20.
-- ☐ Chủ dự án hoàn thành **Task T0.1** (đổi mật khẩu SQL login cũ → backup Production → restore ra `QuanLyThietBiCNTT_DEV` → tạo login `qltb_migrator` & `qltb_app` → commit bộ tài liệu v3.0 → tạo tag Git `pre-v3.0` & nhánh `feature/v3.0`) và xác nhận bắt đầu **Phase 1A**.
+- ☑ Chủ dự án đã hoàn thành **Task T0.1** và AI đã hoàn tất **T0.2, T0.3** (`docs/acceptance/PHASE-0-REPORT.md`); chờ phê duyệt **`🔒 GATE 0`** để mở **Phase 1A**.

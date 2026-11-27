@@ -1,0 +1,11 @@
+[
+  {
+    "fullVersion": "Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64) \n\tSep 24 2019 13:48:23 \n\tCopyright (C) 2019 Microsoft Corporation\n\tDeveloper Edition (64-bit) on Windows Server 2019 Standard 10.0 <X64> (Build 17763: )\n",
+    "productVersion": "15.0.2000.5",
+    "majorVersion": "15",
+    "edition": "Developer Edition (64-bit)",
+    "dbName": "QuanLyThietBiCNTT_DEV",
+    "compatibilityLevel": 140,
+    "collationName": "SQL_Latin1_General_CP1_CI_AS"
+  }
+]

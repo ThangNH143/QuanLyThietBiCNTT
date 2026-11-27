@@ -1,0 +1,212 @@
+[
+  {
+    "tableName": "Departments",
+    "indexName": "PK__Departme__3213E83F367BF057",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "Departments",
+    "indexName": "UQ__Departme__357D4CF91C037E3F",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "code"
+  },
+  {
+    "tableName": "DeviceAssignments",
+    "indexName": "PK__DeviceAs__3213E83FE70056F3",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "Devices",
+    "indexName": "PK__Devices__3213E83F22A34B2A",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "Devices",
+    "indexName": "UQ__Devices__357D4CF9F86BEF18",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "code"
+  },
+  {
+    "tableName": "Devices_HardwareUnits",
+    "indexName": "PK__Devices___3213E83F10EAFE5D",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "Devices_HardwareUnits",
+    "indexName": "UQ_Devices_Hardware_Unit",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "hardwareUnitId"
+  },
+  {
+    "tableName": "DeviceTypes",
+    "indexName": "PK__DeviceTy__3213E83FAB4BDD8C",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "DeviceTypes",
+    "indexName": "UQ__DeviceTy__357D4CF929C7AC6A",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "code"
+  },
+  {
+    "tableName": "Hardwares",
+    "indexName": "PK__Hardware__3213E83F02549219",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "Hardwares",
+    "indexName": "UQ__Hardware__357D4CF9E544F3BC",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "code"
+  },
+  {
+    "tableName": "HardwareTypes",
+    "indexName": "PK__Hardware__3213E83F52646FE1",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "HardwareTypes",
+    "indexName": "UQ__Hardware__357D4CF90E04BBB3",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "code"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "indexName": "PK__Hardware__3213E83F91DD7FF7",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "indexName": "UQ__Hardware__3304A095C8A5BB0D",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "serialNumber"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "indexName": "UQ__Hardware__357D4CF9E562C679",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "code"
+  },
+  {
+    "tableName": "RepairReportDetails",
+    "indexName": "PK__RepairRe__3213E83F5B121B00",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "RepairReportDetails",
+    "indexName": "UQ__RepairRe__97018BD106AB8DF4",
+    "indexType": "NONCLUSTERED",
+    "isPrimaryKey": false,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "repairId"
+  },
+  {
+    "tableName": "Repairs",
+    "indexName": "PK__Repairs__3213E83F6B220B83",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "id"
+  },
+  {
+    "tableName": "Sessions",
+    "indexName": "PK__Sessions__DDDFDD3652830B56",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "sid"
+  },
+  {
+    "tableName": "Users",
+    "indexName": "PK__Users__3214EC07D0284C62",
+    "indexType": "CLUSTERED",
+    "isPrimaryKey": true,
+    "isUnique": true,
+    "hasFilter": false,
+    "filterDefinition": null,
+    "columns": "Id"
+  }
+]

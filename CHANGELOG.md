@@ -4,6 +4,25 @@
 
 ---
 
+## [3.0.0-phase0] — 2026-11-27 (Hoàn tất Phase 0: Môi trường DEV, Xuất Baseline & Migration Runner — Chờ duyệt `🔒 GATE 0`)
+
+> **Trạng thái:** hoàn tất 3 Task `T0.1`, `T0.2`, `T0.3` trên nhánh `feature/v3.0` và DB `QuanLyThietBiCNTT_DEV`; **tuyệt đối không đụng DB Production (`QuanLyThietBiCNTT`)**; đạt `0` findings với `self-audit.mjs --all`.
+
+### Added
+- `db/sql/baseline/` (`01_server_version.json` … `09_views_triggers_types.json`, `10_preflight_checks.json`, và `procedures/*.sql` gồm đủ **81 Stored Procedures**) — bản xuất chỉ đọc nguyên trạng `QuanLyThietBiCNTT_DEV` khớp 100% `docs/AS-IS-BASELINE.md` (`T0.2`).
+- `.env.example` — mẫu cấu hình đủ **22 biến môi trường** theo `docs/ARCHITECTURE.md` mục 5.1, 0 bí mật/IP thật (`T0.3`).
+- `scripts/migrate.js` — runner migration SQL Server 2019 ESM: tự động bootstrap `dbo.SchemaVersions`, chạy `db/sql/migrations/Vnnn__*.sql` theo SHA-256 trong transaction (chặn sửa file đã chạy), chạy `db/sql/procedures/*.sql` tách theo `GO`, khóa cứng chỉ cho phép DB kết thúc bằng `_DEV` trừ khi có đồng thời `--prod --backup-confirmed` (`T0.3`).
+- `docs/acceptance/PHASE-0-REPORT.md` — báo cáo nghiệm thu `🔒 GATE 0` kèm bằng chứng kiểm thử nguyên văn và đối chiếu `rowCounts` 12 bảng lõi (`NFR-06`).
+
+### Changed
+- `package.json` — bổ sung `"workspaces": ["server", "client"]` và bộ scripts gốc (`migrate`, `seed:admin`, `dev`, `dev:server`, `dev:client`, `build`, `test`, `audit:self`) (`T0.3`).
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.2 → v1.3 — mục 1 & 5: đánh dấu hoàn tất T0.1–T0.3 (DB DEV, 2 login, tag `pre-v3.0`, nhánh `feature/v3.0`, baseline `db/sql/baseline/`) — Lý do: đồng bộ hiện trạng sau Phase 0 — Ảnh hưởng: mở Phase 1A sau `🔒 GATE 0`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase0]` này.
+
+---
+
 ## [3.0.3-plan] — 2026-11-20 (Rà soát Chuyên sâu Tầng Code Thật & Bổ sung 3 Thực hành Tốt nhất từ Hệ thống ITAM / WebApp Bệnh viện Thực tế)
 
 > **Trạng thái:** chỉ cập nhật tài liệu thiết kế (`docs/*.md` v3.2 / v5.3, `CHANGELOG.md`); **chưa thay đổi** DB Production hay logic code ứng dụng.

@@ -1,0 +1,128 @@
+[
+  {
+    "tableName": "Departments",
+    "constraintName": "PK__Departme__3213E83F367BF057",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "Departments",
+    "constraintName": "UQ__Departme__357D4CF91C037E3F",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "code"
+  },
+  {
+    "tableName": "DeviceAssignments",
+    "constraintName": "PK__DeviceAs__3213E83FE70056F3",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "Devices",
+    "constraintName": "PK__Devices__3213E83F22A34B2A",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "Devices",
+    "constraintName": "UQ__Devices__357D4CF9F86BEF18",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "code"
+  },
+  {
+    "tableName": "Devices_HardwareUnits",
+    "constraintName": "PK__Devices___3213E83F10EAFE5D",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "Devices_HardwareUnits",
+    "constraintName": "UQ_Devices_Hardware_Unit",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "hardwareUnitId"
+  },
+  {
+    "tableName": "DeviceTypes",
+    "constraintName": "PK__DeviceTy__3213E83FAB4BDD8C",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "DeviceTypes",
+    "constraintName": "UQ__DeviceTy__357D4CF929C7AC6A",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "code"
+  },
+  {
+    "tableName": "Hardwares",
+    "constraintName": "PK__Hardware__3213E83F02549219",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "Hardwares",
+    "constraintName": "UQ__Hardware__357D4CF9E544F3BC",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "code"
+  },
+  {
+    "tableName": "HardwareTypes",
+    "constraintName": "PK__Hardware__3213E83F52646FE1",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "HardwareTypes",
+    "constraintName": "UQ__Hardware__357D4CF90E04BBB3",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "code"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "constraintName": "PK__Hardware__3213E83F91DD7FF7",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "constraintName": "UQ__Hardware__3304A095C8A5BB0D",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "serialNumber"
+  },
+  {
+    "tableName": "HardwareUnits",
+    "constraintName": "UQ__Hardware__357D4CF9E562C679",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "code"
+  },
+  {
+    "tableName": "RepairReportDetails",
+    "constraintName": "PK__RepairRe__3213E83F5B121B00",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "RepairReportDetails",
+    "constraintName": "UQ__RepairRe__97018BD106AB8DF4",
+    "constraintType": "UNIQUE_CONSTRAINT",
+    "columns": "repairId"
+  },
+  {
+    "tableName": "Repairs",
+    "constraintName": "PK__Repairs__3213E83F6B220B83",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "id"
+  },
+  {
+    "tableName": "Sessions",
+    "constraintName": "PK__Sessions__DDDFDD3652830B56",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "sid"
+  },
+  {
+    "tableName": "Users",
+    "constraintName": "PK__Users__3214EC07D0284C62",
+    "constraintType": "PRIMARY_KEY_CONSTRAINT",
+    "columns": "Id"
+  }
+]

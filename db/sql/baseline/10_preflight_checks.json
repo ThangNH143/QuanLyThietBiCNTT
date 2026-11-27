@@ -1,0 +1,330 @@
+{
+  "01_version": [
+    {
+      "productVersion": "15.0.2000.5",
+      "edition": "Developer Edition (64-bit)",
+      "dbName": "QuanLyThietBiCNTT_DEV",
+      "compatibilityLevel": 140
+    }
+  ],
+  "02_row_counts": [
+    {
+      "tableName": "Departments",
+      "rowCountVal": "41"
+    },
+    {
+      "tableName": "DeviceAssignments",
+      "rowCountVal": "415"
+    },
+    {
+      "tableName": "Devices",
+      "rowCountVal": "410"
+    },
+    {
+      "tableName": "Devices_HardwareUnits",
+      "rowCountVal": "2123"
+    },
+    {
+      "tableName": "DeviceTypes",
+      "rowCountVal": "6"
+    },
+    {
+      "tableName": "Hardwares",
+      "rowCountVal": "121"
+    },
+    {
+      "tableName": "HardwareTypes",
+      "rowCountVal": "8"
+    },
+    {
+      "tableName": "HardwareUnits",
+      "rowCountVal": "2154"
+    },
+    {
+      "tableName": "RepairReportDetails",
+      "rowCountVal": "0"
+    },
+    {
+      "tableName": "Repairs",
+      "rowCountVal": "0"
+    },
+    {
+      "tableName": "Sessions",
+      "rowCountVal": "4277"
+    },
+    {
+      "tableName": "Users",
+      "rowCountVal": "11"
+    }
+  ],
+  "03_dup_active_assignments": [],
+  "03b_bad_assignment_dates": [],
+  "03c_assignment_consistency": [
+    {
+      "activeClean": 410,
+      "endNullButInactive": 0,
+      "endSetButActive": 0,
+      "revokedClean": 5
+    }
+  ],
+  "04_repairs_status": [],
+  "05_hardware_units_quality": [
+    {
+      "totalUnits": 2154,
+      "emptySerial": 0,
+      "codeEqualsSerial": 2154,
+      "warranty1900Junk": 2153,
+      "warrantyReal": 1,
+      "maxUnitCodeLen": 23,
+      "maxSerialLen": 23
+    }
+  ],
+  "05b_dup_serial": [],
+  "05c_max_code_len": [
+    {
+      "maxDeviceCodeLen": 22,
+      "maxHardwareCodeLen": 10,
+      "maxDeptCodeLen": 10,
+      "maxDeviceTypeCodeLen": 4
+    }
+  ],
+  "06a_dup_active_dh": [],
+  "06b_dh_stats": [
+    {
+      "totalLinks": 2123,
+      "activeLinks": 2123,
+      "inactiveLinks": 0
+    }
+  ],
+  "06c_dh_orphans": [],
+  "07_repairs_with_hu": [
+    {
+      "repairsWithHardwareUnit": 0
+    }
+  ],
+  "08a_device_types": [
+    {
+      "id": 1,
+      "code": "IN",
+      "name": "Máy In",
+      "isInactive": false
+    },
+    {
+      "id": 2,
+      "code": "MT",
+      "name": "Máy tính",
+      "isInactive": false
+    },
+    {
+      "id": 6,
+      "code": "SCAN",
+      "name": "Máy Scan",
+      "isInactive": false
+    },
+    {
+      "id": 9,
+      "code": "MB",
+      "name": "Máy bộ",
+      "isInactive": false
+    },
+    {
+      "id": 13,
+      "code": "QR",
+      "name": "Máy quét QR",
+      "isInactive": false
+    },
+    {
+      "id": 14,
+      "code": "TB",
+      "name": "Máy tính bảng",
+      "isInactive": false
+    }
+  ],
+  "08b_pcntt_dept": [
+    {
+      "id": 295,
+      "code": "PCNTT",
+      "name": "Phòng Công Nghệ Thông Tin",
+      "isInactive": false
+    }
+  ],
+  "09a_unique_constraints": [
+    {
+      "tableName": "Departments",
+      "constraintName": "UQ__Departme__357D4CF91C037E3F",
+      "columnName": "code"
+    },
+    {
+      "tableName": "Devices",
+      "constraintName": "UQ__Devices__357D4CF9F86BEF18",
+      "columnName": "code"
+    },
+    {
+      "tableName": "Devices_HardwareUnits",
+      "constraintName": "UQ_Devices_Hardware_Unit",
+      "columnName": "hardwareUnitId"
+    },
+    {
+      "tableName": "DeviceTypes",
+      "constraintName": "UQ__DeviceTy__357D4CF929C7AC6A",
+      "columnName": "code"
+    },
+    {
+      "tableName": "Hardwares",
+      "constraintName": "UQ__Hardware__357D4CF9E544F3BC",
+      "columnName": "code"
+    },
+    {
+      "tableName": "HardwareTypes",
+      "constraintName": "UQ__Hardware__357D4CF90E04BBB3",
+      "columnName": "code"
+    },
+    {
+      "tableName": "HardwareUnits",
+      "constraintName": "UQ__Hardware__3304A095C8A5BB0D",
+      "columnName": "serialNumber"
+    },
+    {
+      "tableName": "HardwareUnits",
+      "constraintName": "UQ__Hardware__357D4CF9E562C679",
+      "columnName": "code"
+    },
+    {
+      "tableName": "RepairReportDetails",
+      "constraintName": "UQ__RepairRe__97018BD106AB8DF4",
+      "columnName": "repairId"
+    }
+  ],
+  "10_sessions": [
+    {
+      "totalSessions": 4277,
+      "activeSessions": 0,
+      "expiredSessions": 4277
+    }
+  ],
+  "11_broken_procs": [
+    {
+      "brokenProcName": "sp_DeviceHardwareUnits_Create"
+    },
+    {
+      "brokenProcName": "sp_DeviceHardwareUnits_Delete"
+    },
+    {
+      "brokenProcName": "sp_DeviceHardwareUnits_Delete_20251226"
+    },
+    {
+      "brokenProcName": "sp_DeviceHardwareUnits_GetAll"
+    },
+    {
+      "brokenProcName": "sp_DeviceHardwareUnits_GetByDevice"
+    },
+    {
+      "brokenProcName": "sp_DeviceHardwareUnits_Update"
+    }
+  ],
+  "12_legacy_procs": [
+    {
+      "candidateLegacyProc": "sp_Departments_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_DeviceAssignments_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_DeviceAssignments_Get_BK20260107"
+    },
+    {
+      "candidateLegacyProc": "sp_DeviceHardwareUnits_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_Devices_Delete@20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_DeviceTypes_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_Hardwares_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_HardwareTypes_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_HardwareUnits_Delete_20251226"
+    },
+    {
+      "candidateLegacyProc": "sp_Repairs_Delete_20251226"
+    }
+  ],
+  "13_bad_set_options": [],
+  "14_dh_proc_refs": [
+    {
+      "objectName": "sp_DeviceHardwareUnits_Detach",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 0
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_GetAssigned",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_GetDevicesWithHardware",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_GetDevicesWithHardware_Paged",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_GetDevicesWithoutHardware",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_GetForCreate",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_GetForEdit",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_DeviceHardwareUnits_UpdateAssigned",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_Devices_HardwareUnits_Attach",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 0
+    },
+    {
+      "objectName": "sp_Devices_HardwareUnits_Detach",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 0
+    },
+    {
+      "objectName": "sp_HardwareUnits_Delete",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 0
+    },
+    {
+      "objectName": "sp_Repairs_GetAvailableDevices",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_Repairs_GetHardwareUnitsForCreate",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    },
+    {
+      "objectName": "sp_Repairs_GetHardwareUnitsForEdit",
+      "objectType": "SQL_STORED_PROCEDURE",
+      "mentionsIsInactive": 1
+    }
+  ]
+}

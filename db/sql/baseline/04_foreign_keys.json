@@ -1,0 +1,101 @@
+[
+  {
+    "fkName": "FK__DeviceAss__deptI__45F365D3",
+    "parentTable": "DeviceAssignments",
+    "parentColumn": "deptId",
+    "refTable": "Departments",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__DeviceAss__devic__46E78A0C",
+    "parentTable": "DeviceAssignments",
+    "parentColumn": "deviceId",
+    "refTable": "Devices",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__Devices__deviceT__47DBAE45",
+    "parentTable": "Devices",
+    "parentColumn": "deviceTypeId",
+    "refTable": "DeviceTypes",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK_Devices_Hardware_Device",
+    "parentTable": "Devices_HardwareUnits",
+    "parentColumn": "deviceId",
+    "refTable": "Devices",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK_Devices_Hardware_Unit",
+    "parentTable": "Devices_HardwareUnits",
+    "parentColumn": "hardwareUnitId",
+    "refTable": "HardwareUnits",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__Hardwares__hardw__4AB81AF0",
+    "parentTable": "Hardwares",
+    "parentColumn": "hardwareTypeId",
+    "refTable": "HardwareTypes",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__HardwareU__hardw__4BAC3F29",
+    "parentTable": "HardwareUnits",
+    "parentColumn": "hardwareId",
+    "refTable": "Hardwares",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK_RepairReportDetails_Repairs",
+    "parentTable": "RepairReportDetails",
+    "parentColumn": "repairId",
+    "refTable": "Repairs",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__Repairs__deviceI__4CA06362",
+    "parentTable": "Repairs",
+    "parentColumn": "deviceId",
+    "refTable": "Devices",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__Repairs__hardwar__4D94879B",
+    "parentTable": "Repairs",
+    "parentColumn": "hardwareUnitId",
+    "refTable": "HardwareUnits",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  },
+  {
+    "fkName": "FK__Users__deptId__4E88ABD4",
+    "parentTable": "Users",
+    "parentColumn": "deptId",
+    "refTable": "Departments",
+    "refColumn": "id",
+    "onDelete": "NO_ACTION",
+    "onUpdate": "NO_ACTION"
+  }
+]

@@ -4,8 +4,19 @@
   "description": "",
   "main": "index.js",
   "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "migrate": "node scripts/migrate.js",
+    "seed:admin": "node scripts/seed-admin.js",
+    "dev": "npm --workspace=server run dev",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "build": "npm --workspace=client run build",
+    "test": "npm --workspace=server test",
+    "audit:self": "node .agents/skills/qltb-task-execution/scripts/self-audit.mjs --all"
   },
   "keywords": [],
   "author": "",

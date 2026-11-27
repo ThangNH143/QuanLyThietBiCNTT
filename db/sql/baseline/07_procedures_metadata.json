@@ -1,0 +1,650 @@
+[
+  {
+    "schemaName": "dbo",
+    "procName": "sp_CheckRecordReference",
+    "createdAt": "2025-12-26T14:08:36.217Z",
+    "modifiedAt": "2025-12-26T14:08:36.217Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_Create",
+    "createdAt": "2025-12-26T10:06:22.213Z",
+    "modifiedAt": "2025-12-26T10:06:22.213Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_Delete",
+    "createdAt": "2025-12-26T10:06:22.250Z",
+    "modifiedAt": "2025-12-26T10:06:22.250Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_Delete_20251226",
+    "createdAt": "2025-12-26T09:53:59.333Z",
+    "modifiedAt": "2025-12-26T09:53:59.333Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_GetAll",
+    "createdAt": "2025-12-26T10:06:22.200Z",
+    "modifiedAt": "2025-12-26T10:06:22.200Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_GetPaged",
+    "createdAt": "2025-11-10T14:47:13.967Z",
+    "modifiedAt": "2025-11-10T14:47:13.967Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_ToggleStatus",
+    "createdAt": "2025-12-26T10:06:22.240Z",
+    "modifiedAt": "2025-12-26T10:06:22.240Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Departments_Update",
+    "createdAt": "2025-12-26T10:06:22.220Z",
+    "modifiedAt": "2025-12-26T10:06:22.220Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Create",
+    "createdAt": "2025-11-10T15:01:45.660Z",
+    "modifiedAt": "2025-11-10T15:01:45.660Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Delete",
+    "createdAt": "2025-11-10T15:01:45.670Z",
+    "modifiedAt": "2025-11-10T15:01:45.670Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Delete_20251226",
+    "createdAt": "2025-12-26T09:55:01.683Z",
+    "modifiedAt": "2025-12-26T09:55:01.683Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Get",
+    "createdAt": "2025-11-10T15:01:45.650Z",
+    "modifiedAt": "2026-01-07T13:53:37.193Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Get_BK20260107",
+    "createdAt": "2026-01-07T10:36:26.157Z",
+    "modifiedAt": "2026-01-07T10:38:12.873Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Get_Paged",
+    "createdAt": "2026-01-07T13:53:17.483Z",
+    "modifiedAt": "2026-01-07T15:16:19.080Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Revoke",
+    "createdAt": "2025-11-10T15:01:45.667Z",
+    "modifiedAt": "2025-11-10T15:01:45.667Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceAssignments_Update",
+    "createdAt": "2025-11-10T15:01:45.663Z",
+    "modifiedAt": "2025-11-10T15:01:45.663Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_Create",
+    "createdAt": "2025-11-10T15:51:54.237Z",
+    "modifiedAt": "2025-11-10T15:51:54.237Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_Delete",
+    "createdAt": "2025-11-10T15:51:54.250Z",
+    "modifiedAt": "2025-11-10T15:51:54.250Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_Delete_20251226",
+    "createdAt": "2025-12-26T10:00:02.010Z",
+    "modifiedAt": "2025-12-26T10:00:02.010Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_Detach",
+    "createdAt": "2025-11-11T09:06:27.563Z",
+    "modifiedAt": "2025-11-11T09:06:27.563Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetAll",
+    "createdAt": "2025-11-10T15:51:54.223Z",
+    "modifiedAt": "2025-11-10T15:51:54.223Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetAssigned",
+    "createdAt": "2025-11-11T09:06:27.553Z",
+    "modifiedAt": "2025-11-11T09:06:27.553Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetByDevice",
+    "createdAt": "2025-11-10T15:51:54.227Z",
+    "modifiedAt": "2025-11-10T15:51:54.227Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetDevicesWithHardware",
+    "createdAt": "2025-11-11T09:06:27.513Z",
+    "modifiedAt": "2025-11-11T09:06:27.513Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetDevicesWithHardware_Paged",
+    "createdAt": "2026-01-08T13:44:15.603Z",
+    "modifiedAt": "2026-01-08T15:21:33.853Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetDevicesWithoutHardware",
+    "createdAt": "2025-11-11T09:06:27.527Z",
+    "modifiedAt": "2025-11-11T09:06:27.527Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetForCreate",
+    "createdAt": "2025-11-11T09:06:27.540Z",
+    "modifiedAt": "2025-11-11T09:06:27.540Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_GetForEdit",
+    "createdAt": "2025-11-11T09:06:27.550Z",
+    "modifiedAt": "2025-11-11T09:06:27.550Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_Update",
+    "createdAt": "2025-11-10T15:51:54.243Z",
+    "modifiedAt": "2025-11-10T15:51:54.243Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceHardwareUnits_UpdateAssigned",
+    "createdAt": "2025-11-11T09:06:27.560Z",
+    "modifiedAt": "2025-11-11T09:06:27.560Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_Create",
+    "createdAt": "2025-11-11T08:27:30.720Z",
+    "modifiedAt": "2025-11-11T08:27:30.720Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_Delete",
+    "createdAt": "2025-11-11T08:27:30.743Z",
+    "modifiedAt": "2025-11-11T08:27:30.743Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_Delete@20251226",
+    "createdAt": "2025-12-26T10:01:50.690Z",
+    "modifiedAt": "2025-12-26T10:01:50.690Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_GetAssignable",
+    "createdAt": "2025-11-10T15:01:45.653Z",
+    "modifiedAt": "2025-11-10T15:01:45.653Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_GetPaged",
+    "createdAt": "2025-11-11T08:27:30.717Z",
+    "modifiedAt": "2025-11-11T08:27:30.717Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_HardwareUnits_Attach",
+    "createdAt": "2025-11-11T08:35:13.593Z",
+    "modifiedAt": "2025-11-11T08:35:13.593Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_HardwareUnits_Detach",
+    "createdAt": "2025-11-11T08:35:13.610Z",
+    "modifiedAt": "2025-11-11T08:35:13.610Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_ToggleInactive",
+    "createdAt": "2025-11-11T08:27:30.733Z",
+    "modifiedAt": "2025-11-11T08:27:30.733Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Devices_Update",
+    "createdAt": "2025-11-11T08:27:30.727Z",
+    "modifiedAt": "2025-11-11T08:27:30.727Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_Create",
+    "createdAt": "2025-12-26T10:06:22.277Z",
+    "modifiedAt": "2025-12-26T10:06:22.277Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_Delete",
+    "createdAt": "2025-12-26T10:06:22.323Z",
+    "modifiedAt": "2025-12-26T10:06:22.323Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_Delete_20251226",
+    "createdAt": "2025-12-26T10:02:16.843Z",
+    "modifiedAt": "2025-12-26T10:02:16.843Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_GetAll",
+    "createdAt": "2025-12-26T10:06:22.267Z",
+    "modifiedAt": "2025-12-26T10:06:22.267Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_GetDropdown",
+    "createdAt": "2025-11-11T08:27:30.740Z",
+    "modifiedAt": "2025-11-11T08:27:30.740Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_ToggleStatus",
+    "createdAt": "2025-12-26T10:06:22.320Z",
+    "modifiedAt": "2025-12-26T10:06:22.320Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_DeviceTypes_Update",
+    "createdAt": "2025-12-26T10:06:22.303Z",
+    "modifiedAt": "2025-12-26T10:06:22.303Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_GetAllDepartments",
+    "createdAt": "2026-01-05T09:43:54.057Z",
+    "modifiedAt": "2026-01-05T09:43:54.057Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Hardwares_Create",
+    "createdAt": "2025-12-26T10:06:22.443Z",
+    "modifiedAt": "2025-12-26T10:06:22.443Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Hardwares_Delete",
+    "createdAt": "2025-12-26T10:06:22.510Z",
+    "modifiedAt": "2025-12-26T10:06:22.510Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Hardwares_Delete_20251226",
+    "createdAt": "2025-12-26T10:02:45.960Z",
+    "modifiedAt": "2025-12-26T10:02:45.960Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Hardwares_GetAll",
+    "createdAt": "2025-12-26T10:06:22.417Z",
+    "modifiedAt": "2025-12-26T10:06:22.417Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Hardwares_ToggleStatus",
+    "createdAt": "2025-12-26T10:06:22.497Z",
+    "modifiedAt": "2025-12-26T10:06:22.497Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Hardwares_Update",
+    "createdAt": "2025-12-26T10:06:22.463Z",
+    "modifiedAt": "2025-12-26T10:06:22.463Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareTypes_Create",
+    "createdAt": "2025-12-26T10:06:22.357Z",
+    "modifiedAt": "2025-12-26T10:06:22.357Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareTypes_Delete",
+    "createdAt": "2025-12-26T10:06:22.407Z",
+    "modifiedAt": "2025-12-26T10:06:22.407Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareTypes_Delete_20251226",
+    "createdAt": "2025-12-26T10:04:05.003Z",
+    "modifiedAt": "2025-12-26T10:04:05.003Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareTypes_GetAll",
+    "createdAt": "2025-12-26T10:06:22.350Z",
+    "modifiedAt": "2025-12-26T10:06:22.350Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareTypes_ToggleStatus",
+    "createdAt": "2025-12-26T10:06:22.387Z",
+    "modifiedAt": "2025-12-26T10:06:22.387Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareTypes_Update",
+    "createdAt": "2025-12-26T10:06:22.367Z",
+    "modifiedAt": "2025-12-26T10:06:22.367Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareUnits_Create",
+    "createdAt": "2025-12-26T10:06:22.543Z",
+    "modifiedAt": "2025-12-26T10:06:22.543Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareUnits_Delete",
+    "createdAt": "2025-12-26T10:06:22.593Z",
+    "modifiedAt": "2025-12-26T10:06:22.593Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareUnits_Delete_20251226",
+    "createdAt": "2025-12-26T10:04:19.620Z",
+    "modifiedAt": "2025-12-26T10:04:19.620Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareUnits_GetAll",
+    "createdAt": "2025-12-26T10:06:22.523Z",
+    "modifiedAt": "2025-12-26T10:06:22.523Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareUnits_ToggleStatus",
+    "createdAt": "2025-12-26T10:06:22.573Z",
+    "modifiedAt": "2025-12-26T10:06:22.573Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_HardwareUnits_Update",
+    "createdAt": "2025-12-26T10:06:22.557Z",
+    "modifiedAt": "2026-01-12T09:21:45.337Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_RepairReportDetails_GetByRepairId",
+    "createdAt": "2026-05-21T10:04:04.360Z",
+    "modifiedAt": "2026-05-21T10:04:04.360Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_RepairReportDetails_GetDefaultDeviceUseDate",
+    "createdAt": "2026-05-21T13:34:46.677Z",
+    "modifiedAt": "2026-05-21T13:34:46.677Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_RepairReportDetails_GetSurveyUsers",
+    "createdAt": "2026-05-21T13:35:03.297Z",
+    "modifiedAt": "2026-05-21T13:35:03.297Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_RepairReportDetails_Upsert",
+    "createdAt": "2026-05-21T10:04:11.757Z",
+    "modifiedAt": "2026-05-21T10:04:11.757Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_Create",
+    "createdAt": "2025-12-26T10:06:22.610Z",
+    "modifiedAt": "2025-12-26T10:06:22.610Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_Delete",
+    "createdAt": "2025-12-26T10:06:22.660Z",
+    "modifiedAt": "2026-05-21T15:43:10.330Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_Delete_20251226",
+    "createdAt": "2025-12-26T10:04:31.267Z",
+    "modifiedAt": "2025-12-26T10:04:31.267Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetActiveUsers",
+    "createdAt": "2025-12-26T10:06:22.767Z",
+    "modifiedAt": "2025-12-26T10:06:22.767Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetAll",
+    "createdAt": "2025-12-26T10:06:22.687Z",
+    "modifiedAt": "2025-12-26T10:06:22.687Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetAll_Paged",
+    "createdAt": "2026-01-08T14:18:54.680Z",
+    "modifiedAt": "2026-01-08T14:18:54.680Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetAvailableDevices",
+    "createdAt": "2025-12-26T10:06:22.703Z",
+    "modifiedAt": "2025-12-26T10:06:22.703Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetById",
+    "createdAt": "2025-12-26T10:06:22.677Z",
+    "modifiedAt": "2025-12-26T10:06:22.677Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetHardwareUnitsForCreate",
+    "createdAt": "2025-12-26T10:06:22.730Z",
+    "modifiedAt": "2025-12-26T10:06:22.730Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetHardwareUnitsForEdit",
+    "createdAt": "2025-12-26T10:06:22.747Z",
+    "modifiedAt": "2025-12-26T10:06:22.747Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_GetPrintDataById",
+    "createdAt": "2026-05-21T10:10:14.413Z",
+    "modifiedAt": "2026-05-21T10:10:14.413Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  },
+  {
+    "schemaName": "dbo",
+    "procName": "sp_Repairs_Update",
+    "createdAt": "2025-12-26T10:06:22.637Z",
+    "modifiedAt": "2025-12-26T10:06:22.637Z",
+    "usesAnsiNulls": true,
+    "usesQuotedIdentifier": true
+  }
+]
