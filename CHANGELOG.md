@@ -4,6 +4,26 @@
 
 ---
 
+## [3.0.0-phase1a] — 2026-11-27 (Hoàn tất Phase 1A: 7 Migrations `V001–V007`, 24 Bảng, Làm sạch `warrantyDate`, `passwordHash.js` & `seed-admin.js` — Chờ duyệt `🔒 GATE 1A`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T1.1` → `T1.6 & T1.7` trên DB `QuanLyThietBiCNTT_DEV` (nhánh `feature/v3.0`); **0 thao tác lên Production `QuanLyThietBiCNTT`**; 10/10 route ứng dụng EJS cũ `pre-v3.0` chạy `HTTP 200` trên DB DEV sau `V001–V007` (`NFR-08`); đạt `0` findings với `self-audit.mjs --all`.
+
+### Added
+- `db/sql/migrations/V001__schema_versions_types_sessions.sql` — idempotent `dbo.SchemaVersions` & `dbo.Sessions`, dọn sạch **4.277** phiên `Sessions` hết hạn (`→ 0`), tạo 3 Table Types `tt_IdList`, `tt_HardwareItem`, `tt_SupplyQty` kèm quyền `EXECUTE` cho `qltb_app` (`T1.1`).
+- `db/sql/migrations/V002__accounts_audit_settings.sql` — tạo 3 bảng Core Platform `dbo.Accounts` (+ `UX_Accounts_UserId`), `dbo.AuditLogs` (`appCode DEFAULT 'itam'`), `dbo.SystemSettings` (`appCode DEFAULT 'global'`, seed idempotent 8 khóa cấu hình mặc định) (`T1.2`).
+- `server/src/shared/passwordHash.js`, `scripts/seed-admin.js`, `server/tests/shared/passwordHash.test.js` — băm/xác thực mật khẩu chuẩn `crypto.scrypt` + `timingSafeEqual` (4/4 test PASS), script seed tài khoản `admin` ban đầu (`mustChangePassword = 1`, idempotent) (`T1.2`).
+- `db/sql/migrations/V003__devicetypes_devices_hardwareunits.sql` — thêm `DeviceTypes.isPrinter` (`1` cho `'IN'`), `Devices.warrantyDate` & `rowVersion`; làm sạch **2.153** dòng `HardwareUnits.warrantyDate = '1900-01-01' → NULL`, nới `code` lên `VARCHAR(60)`, tra động DROP UQ `serialNumber` → `VARCHAR(100) NULL` + `UX_HardwareUnits_SerialNumber_NotNull` (`T1.3`).
+- `db/sql/migrations/V004__hardware_history_and_repair_units.sql` — thêm `attachedDate`/`detachedDate` vào `Devices_HardwareUnits`, tra động DROP `UQ_Devices_Hardware_Unit` → `UX_Devices_HardwareUnits_ActiveUnit`; tạo `dbo.RepairHardwareUnits` (`T1.4`).
+- `db/sql/migrations/V005__assignments_repairs_constraints.sql` — thêm `rowVersion` & `UX_DeviceAssignments_ActiveDevice` cho `DeviceAssignments`; thêm `rowVersion`, `CK_Repairs_Status` và `FK_Repairs_Users` cho `Repairs` (`T1.5`).
+- `db/sql/migrations/V006__printer_ink_tables.sql` — tạo đủ 7 bảng Máy in/Mực (`PrinterSupplies`, `PrinterStockReceipts` + `UX_PrinterStockReceipts_Code_Active`, `PrinterStockReceiptItems`, `PrinterStockMovements`, `PrinterProfiles`, `PrinterServiceLogs`, `PrinterServiceLogItems`), `0` `ON DELETE CASCADE` (`T1.6`).
+- `db/sql/migrations/V007__indexes.sql` — tạo 23 Non-Clustered Indexes trên FK, trạng thái, ngày và `IX_AuditLogs_AppCode_CreatedAt` (`T1.7`).
+- `docs/acceptance/PHASE-1A-REPORT.md` — báo cáo nghiệm thu `🔒 GATE 1A`.
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase1a]` này.
+
+---
+
 ## [3.0.0-phase0] — 2026-11-27 (Hoàn tất Phase 0: Môi trường DEV, Xuất Baseline & Migration Runner — Chờ duyệt `🔒 GATE 0`)
 
 > **Trạng thái:** hoàn tất 3 Task `T0.1`, `T0.2`, `T0.3` trên nhánh `feature/v3.0` và DB `QuanLyThietBiCNTT_DEV`; **tuyệt đối không đụng DB Production (`QuanLyThietBiCNTT`)**; đạt `0` findings với `self-audit.mjs --all`.
