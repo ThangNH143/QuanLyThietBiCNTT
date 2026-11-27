@@ -4,6 +4,24 @@
 
 ---
 
+## [3.0.0-phase1b] — 2026-11-27 (Hoàn tất Phase 1B: 101 Stored Procedures `02..06_sp_*.sql`, View `vw_DeviceCurrentStatus` & 7 Bộ Test SQL `ROLLBACK` — Chờ duyệt `🔒 GATE 1B`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T1.8` → `T1.14` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `101/101` SP & `1/1` View đạt chuẩn `SET ANSI_NULLS ON; SET QUOTED_IDENTIFIER ON;`, `SET NOCOUNT ON; SET XACT_ABORT ON;`, `0` Dynamic SQL, `0` `ON DELETE CASCADE`; đạt `0` findings với `self-audit.mjs --all` trên 111 files.
+
+### Added
+- `db/sql/procedures/02_sp_master_data.sql` & `db/tests/02_master_data.test.sql` — 36 Stored Procedures danh mục nền (`Departments` có `@pCodeSearch`, `DeviceTypes` có `isPrinter`, `HardwareTypes`, `Hardwares`, `Users` tự sinh `Id` với `WITH (UPDLOCK, HOLDLOCK)` khi `@pId IS NULL` và lọc theo `SystemSettings.it_department_code`); mọi SP `*_Delete` kiểm tra khóa ngoại trực tiếp bằng `IF EXISTS (...) THROW 50009` (bỏ Dynamic SQL `sp_CheckRecordReference`) (`T1.8`).
+- `db/sql/procedures/03_sp_devices_units.sql` & `db/tests/{03_devices_read,03_devices_quick_config,03_hardware_units}.test.sql` — View `dbo.vw_DeviceCurrentStatus` (4 trạng thái `usageStatus` + 4 trạng thái `warrantyStatus` theo `SystemSettings.warranty_expiring_days`) và 24 Stored Procedures cho Thiết bị (`sp_Devices_GetPaged` Nhóm A, `sp_Devices_GetProfile360` 5 recordsets, `sp_Devices_Delete` kiểm đủ 5 bảng liên kết, `sp_Devices_SaveWithQuickConfig` TVP `tt_HardwareItem` chỉ bổ sung không tự gỡ + sinh mã `UPDLOCK/HOLDLOCK` + kiểm `rowVersion` → `50010`), Cá thể linh kiện (`sp_HardwareUnits_*` mã `VARCHAR(60)` tự sinh `LK-<id>`, `serialNumber NULL`) và Gán/Gỡ linh kiện (`sp_DeviceHardwareUnits_UpdateAssigned` thuật toán diff bảo toàn `attachedDate`, `_Detach` soft-detach chặn `50009` khi đang sửa mở) (`T1.9`, `T1.10`, `T1.11`).
+- `db/sql/procedures/04_sp_assignments.sql` & `db/tests/04_assignments.test.sql` — 8 Stored Procedures Bàn giao & Luân chuyển (`sp_DeviceAssignments_Get_Paged` Nhóm B, `_Create` chặn gán trùng active `50009`, `_Update`, `_Revoke`, `_Transfer` đóng cũ mở mới trong 1 Transaction có kiểm `rowVersion` → `50010`, `_Delete`, `_GetPrintDataById` nối linh kiện bằng `STRING_AGG` và lấy người ký từ `SystemSettings` khớp 21 thẻ `{{placeholder}}` mục 4.2) (`T1.12`).
+- `db/sql/procedures/05_sp_repairs_print.sql` & `db/tests/05_repairs.test.sql` — 14 Stored Procedures Sửa chữa & In PDF (`sp_Repairs_Create/Update` hỗ trợ TVP `tt_IdList` → `RepairHardwareUnits`, `rowVersion` → `50010`, tham số cuối `@pDetachAndDeactivateUnits BIT = 0` tự tháo linh kiện hỏng khỏi máy và đặt `HardwareUnits.isInactive = 1` trong 1 Transaction khi `completed`; `_Delete` xóa con tường minh chỉ cho phép khi `opened`; `_GetPrintDataById` dùng `OUTER APPLY` lấy Khoa/Phòng theo `brokenDate` + `STRING_AGG`; `sp_RepairReportDetails_GetSurveyUsers` theo `SystemSettings.it_department_code`) (`T1.13`).
+- `db/sql/procedures/06_sp_auth_audit_dash.sql` & `db/tests/06_auth_reports.test.sql` — 19 Stored Procedures cho Core Auth (`sp_Auth_*` khóa tạm 15 phút sau 5 lần sai), Tài khoản (`sp_Accounts_*`), Cấu hình (`sp_SystemSettings_GetAll/Upsert` có `@pAppCode`), Nhật ký (`sp_AuditLogs_Create/GetPaged/Purge` có `@pAppCode`), Dashboard (`sp_Dashboard_GetSummary` 4 recordsets) và Báo cáo Đa chiều (`sp_Reports_DeviceUsage`, `sp_Reports_RepairSummary`) (`T1.14`).
+- `docs/acceptance/PHASE-1B-REPORT.md` — báo cáo nghiệm thu `🔒 GATE 1B`.
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.3 → v1.4 — mục đầu trang & mục 5: đồng bộ hiện trạng DB DEV sau khi hoàn tất Phase 1A (`V001–V007`, 24 bảng) và Phase 1B (`02..06_sp_*.sql`, 101 SP + 1 View `dbo.vw_DeviceCurrentStatus`, 7 file test `ROLLBACK`) — Lý do: tuân thủ quy tắc Tài liệu sống Mục 9.4 — Ảnh hưởng: chuẩn bị mở Phase 2A sau `🔒 GATE 1B`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase1b]` này.
+
+---
+
 ## [3.0.0-phase1a] — 2026-11-27 (Hoàn tất Phase 1A: 7 Migrations `V001–V007`, 24 Bảng, Làm sạch `warrantyDate`, `passwordHash.js` & `seed-admin.js` — Chờ duyệt `🔒 GATE 1A`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T1.1` → `T1.6 & T1.7` trên DB `QuanLyThietBiCNTT_DEV` (nhánh `feature/v3.0`); **0 thao tác lên Production `QuanLyThietBiCNTT`**; 10/10 route ứng dụng EJS cũ `pre-v3.0` chạy `HTTP 200` trên DB DEV sau `V001–V007` (`NFR-08`); đạt `0` findings với `self-audit.mjs --all`.

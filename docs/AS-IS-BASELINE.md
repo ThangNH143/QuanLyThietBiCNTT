@@ -1,10 +1,10 @@
 # 7. AS-IS-BASELINE.md — Hiện trạng Thực tế của Hệ thống (DB + Code)
 
 > **Dự án:** Hệ thống Quản lý Thiết bị CNTT (`QuanLyThietBiCNTT`)  
-> **Phiên bản:** 1.3 (Hoàn tất Phase 0: đã tạo DB `QuanLyThietBiCNTT_DEV`, 2 login `qltb_migrator`/`qltb_app`, tag `pre-v3.0`, nhánh `feature/v3.0`, xuất nguyên trạng `db/sql/baseline/` và runner `scripts/migrate.js`)  
+> **Phiên bản:** 1.4 (Hoàn tất Phase 0, Phase 1A `V001–V007` 24 bảng & Phase 1B `02..06_sp_*.sql` 101 Stored Procedures + 1 View `dbo.vw_DeviceCurrentStatus` trên `QuanLyThietBiCNTT_DEV`)  
 > **Cập nhật lần cuối:** 2026-11-27  
-> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase0]`  
-> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng & toàn bộ Phase 0 (`T0.1–T0.3`); chờ duyệt `🔒 GATE 0` để mở Phase 1A.
+> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase1b]`  
+> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng, Phase 0 (`T0.1–T0.3`), Phase 1A (`T1.1–T1.7`) và Phase 1B (`T1.8–T1.14`) trên `QuanLyThietBiCNTT_DEV`; chờ duyệt `🔒 GATE 1B` để mở Phase 2A.
 
 > [!CAUTION]
 > **Tài liệu này mô tả cái ĐANG CÓ, không phải cái sẽ làm.**
@@ -167,7 +167,7 @@ public/styles/main.css ; public/images/ (logo, nền bệnh viện, các icon PN
 
 ---
 
-## 5. Phê duyệt Baseline (Điều kiện mở Phase 1)
+## 5. Phê duyệt Baseline (Điều kiện mở Phase 1 & Phase 2A)
 - ☑ Đã hoàn thành khảo sát 100% số liệu, schema, SP và source code thật (0 ô `CHƯA XÁC MINH`).
 - ☑ Chủ dự án đã duyệt toàn bộ quyết định bổ sung & xử lý Gap List `G1–G19` trong phiên 2026-11-20.
-- ☑ Chủ dự án đã hoàn thành **Task T0.1** và AI đã hoàn tất **T0.2, T0.3** (`docs/acceptance/PHASE-0-REPORT.md`); chờ phê duyệt **`🔒 GATE 0`** để mở **Phase 1A**.
+- ☑ Đã hoàn tất **Phase 0 (`T0.1–T0.3`)** (`docs/acceptance/PHASE-0-REPORT.md`), **Phase 1A (`T1.1–T1.7`: `V001–V007`, 24 bảng, 3 TVP, 5 Filtered Unique Indexes, 23 Non-Clustered Indexes)** (`docs/acceptance/PHASE-1A-REPORT.md`) và **Phase 1B (`T1.8–T1.14`: 101 Stored Procedures `02..06_sp_*.sql`, View `dbo.vw_DeviceCurrentStatus`, 7 bộ test SQL `ROLLBACK`)** (`docs/acceptance/PHASE-1B-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; chờ phê duyệt **`🔒 GATE 1B`** để mở **Phase 2A**.
