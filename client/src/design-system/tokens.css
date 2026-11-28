@@ -1,0 +1,159 @@
+/**
+ * client/src/design-system/tokens.css
+ * Hệ thống Token Nhận diện Y tế Thống nhất — BVĐKKV Long Khánh UI Kit (100% Offline LAN, 0 CDN).
+ * Reference: docs/UI-DESIGN.md Section 1, 2, 3 & docs/PROJECT-RULES.md Section 5.
+ *
+ * Bảng màu chuẩn:
+ *  - Sidebar cố định:           #00548F (--brand-sidebar-bg)
+ *  - Mục menu đang chọn:        rgba(255, 255, 255, 0.16) (--brand-sidebar-active)
+ *  - Header bảng / Gạch dọc:    #005A9C (--brand-primary)
+ *  - Hover xanh dương:          #004475 (--brand-primary-hover)
+ *  - Nút hành động chính:       #0B8A5C (--action-primary)
+ *  - Hover nút hành động chính: #09704A (--action-primary-hover)
+ *  - Nút nguy hiểm / Đăng xuất: #DC2626 (--action-danger)
+ *  - Nền không gian làm việc:   #F4F7FA (--surface-canvas)
+ *  - Thẻ / Bảng / Modal:        #FFFFFF (--surface-card, border #E2E8F0, radius 12px)
+ */
+
+@import "tailwindcss";
+
+:root {
+  /* Clinical Medical Blue & Emerald Tokens (UI-DESIGN.md Section 1.1) */
+  --brand-sidebar-bg: #00548F;
+  --brand-sidebar-active: rgba(255, 255, 255, 0.16);
+  --brand-sidebar-hover: rgba(255, 255, 255, 0.09);
+  --brand-primary: #005A9C;
+  --brand-primary-hover: #004475;
+  --action-primary: #0B8A5C;
+  --action-primary-hover: #09704A;
+  --action-danger: #DC2626;
+  --action-danger-hover: #B91C1C;
+
+  /* Surface & Border Tokens */
+  --surface-canvas: #F4F7FA;
+  --surface-card: #FFFFFF;
+  --surface-hover: #F8FAFC;
+  --border-card: #E2E8F0;
+  --border-input: #CBD5E1;
+
+  /* Typography Tokens */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Status Pastel Pill Tokens (UI-DESIGN.md Section 1.2 — WCAG AA >= 4.5:1) */
+  --badge-in-use-bg: #DCFCE7;
+  --badge-in-use-text: #166534;
+  --badge-in-use-border: #BBF7D0;
+
+  --badge-in-stock-bg: #F1F5F9;
+  --badge-in-stock-text: #475569;
+  --badge-in-stock-border: #CBD5E1;
+
+  --badge-repair-bg: #FEF3C7;
+  --badge-repair-text: #92400E;
+  --badge-repair-border: #FDE68A;
+
+  --badge-inactive-bg: #FEE2E2;
+  --badge-inactive-text: #991B1B;
+  --badge-inactive-border: #FECACA;
+
+  /* Layout Dimensions */
+  --sidebar-width-expanded: 264px;
+  --sidebar-width-collapsed: 68px;
+  --topbar-height: 58px;
+  --card-radius: 12px;
+  --input-height: 37px;
+  --table-row-height: 42px;
+
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--surface-canvas);
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+/* Tabular numeric alignment for codes, dates, quantities, and currency (UI-DESIGN.md 1.2) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Reusable BVĐKKV Long Khánh Card Surface */
+  .bvlk-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--card-radius);
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  }
+
+  /* High-Clarity Input Control (36px-38px height) */
+  .bvlk-input {
+    height: var(--input-height);
+    border: 1px solid var(--border-input);
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    padding: 0 11px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .bvlk-input:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.14);
+  }
+
+  .bvlk-input:disabled {
+    background-color: #F1F5F9;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+}
+
+/* Sticky column subtle shadow indicators inside DataTable */
+.bvlk-sticky-left {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+}
+
+.bvlk-sticky-right {
+  position: sticky;
+  right: 0;
+  z-index: 10;
+}
+
+/* Print Layout Rules (A4 Landscape reports & 50x30mm thermal QR labels) */
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .bvlk-card {
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+  }
+}

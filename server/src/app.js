@@ -231,7 +231,7 @@ export function createApp(options = {}) {
     );
   }
 
-  app.get('/*splat', (req, res, next) => {
+  app.get(['/', '/*splat'], (req, res, next) => {
     if (fs.existsSync(clientIndexHtml)) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       return res.sendFile(clientIndexHtml);

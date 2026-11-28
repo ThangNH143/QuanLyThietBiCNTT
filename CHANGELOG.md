@@ -4,6 +4,31 @@
 
 ---
 
+## [3.0.0-phase2b] — 2026-11-28 (Hoàn tất Phase 2B: Nền tảng `client/` React 19 + Vite 6 + TypeScript SPA 100% Offline LAN, Bộ UI/UX BVĐKKV Long Khánh `<HospitalShell>` + 15 Component Dùng Chung, Tầng `shared/apiClient.ts` & Đo Tải Nền 50/100/200 CCU — Chờ duyệt `🔒 GATE 2B`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T2.6` → `T2.9` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `tsc --noEmit` & `vite build` đạt `0` lỗi; `11/11` Vitest unit tests (`client/src/shared/__tests__/shared.test.ts`) và `28/28` Backend tests đạt `PASS`; kiểm thử trình duyệt trực tiếp tại `http://localhost:3000/QuanLyThietBiCNTT/` đạt `0` lỗi Console & `0` request CDN/Google Fonts ngoài Internet; đạt `0` findings với `self-audit.mjs --all` trên 183 files.
+
+### Added
+- `client/package.json`, `client/vite.config.ts`, `client/tsconfig.json`, `client/index.html`, `client/public/logo-benhvien.png`, `client/src/main.tsx` & `client/src/design-system/tokens.css` — khởi tạo React 19 + Vite 6 + TypeScript (`strict: true`) + Tailwind CSS v4 đóng gói **100% Offline LAN** (`@fontsource/inter` WOFF2 tiếng Việt, `lucide-react`, `qrcode` trong `client/dist/assets/`, `0` CDN ngoài Internet); cấu hình `base: VITE_BASE_PATH` và proxy Linh hoạt Kép (`'/QuanLyThietBiCNTT/api'` & `'/api'` → `http://localhost:3000`); tự động bắt sự kiện `vite:preloadError` ở `main.tsx` để reload mượt khi máy chủ cập nhật bản build mới; khóa cứng bộ token nhận diện Y tế BVĐKKV Long Khánh (`#00548F` Sidebar, `#005A9C` Header bảng & gạch dọc tiêu đề, `#0B8A5C` Nút hành động chính, `#DC2626` Nút nguy hiểm/đăng xuất, `#F4F7FA` Nền canvas) (`T2.6`).
+- `client/src/design-system/layout/{HospitalShell,Sidebar,Topbar}.tsx`, `client/src/design-system/components/{PageHeader,FilterCard,DataTable,Pagination,Modal,Drawer,ConfirmDialog,StatusBadge,SearchableSelect,DateInput,Toast,RequireRole,PrintHeader,QrLabelPreview,AppErrorBoundary}.tsx`, `client/src/design-system/index.ts` & `client/src/app/{navigation.ts,providers.tsx,ShowcasePage.tsx,router.tsx,App.tsx}` — dựng khung `<HospitalShell>` (Sidebar `#00548F` có thu gọn về thanh icon `68px` cho màn hình 1366px và Drawer di động, Topbar gạch dọc `#005A9C` + nút Đăng xuất đỏ `#DC2626`) và trọn bộ **15 component dùng chung đa-WebApp** tách độc lập 100% khỏi `client/src/features/` (`<DataTable>` có sticky header/column và **Empty/Loading State luôn căn giữa đúng viewport** `sticky left-0 w-full`, `<FilterCard>` tự debounce `300 ms`, `<SearchableSelect>` lọc tiếng Việt không dấu mượt trong `<Modal>`, `<DateInput>` `dd/MM/yyyy`, `<StatusBadge>` Pastel Pill chuẩn WCAG AA, `<QrLabelPreview>` sinh QR 100% offline khổ A4 `3×8` & tem nhiệt `50×30mm`, `<AppErrorBoundary>`); kèm trang Showcase UI Kit và thanh **Dev Role Switcher (`Admin` / `Technician` / `Viewer`)** (`T2.7`).
+- `client/src/shared/{apiClient.ts,authContext.tsx,formatters.ts,qrLabel.ts,types.ts}` & `client/src/shared/__tests__/shared.test.ts` — tầng giao tiếp API tự ghép `${import.meta.env.BASE_URL}api/v1/...`, gửi `credentials: 'include'`, lưu & gắn `X-CSRF-Token` **chỉ trong RAM JS** (`0` `localStorage`/`sessionStorage`), hỗ trợ `Idempotency-Key`, tự xử lý `401 UNAUTHENTICATED` (kèm `?next=` bảo toàn deep-link quét QR di động `/devices?profileId=<id>`), `403 PASSWORD_CHANGE_REQUIRED`, `409 CONCURRENT_MODIFICATION`, và ánh xạ `400 VALIDATION_ERROR` ra `fieldErrors`; bộ kiểm thử `vitest` đạt `11/11 PASS` (`T2.8`).
+- `scripts/loadtest/baseline.js` — kịch bản đo tải nền 50 / 100 / 200 kết nối đồng thời tới `/api/v1/healthz`, `/QuanLyThietBiCNTT/api/v1/healthz`, `/api/v1/core/healthz` & `/QuanLyThietBiCNTT/` trên `QuanLyThietBiCNTT_DEV` (`T2.9`):
+  - **50 CCU (500 reqs):** `p50 = 59.49 ms`, `p95 = 124.89 ms`, `p99 = 130.78 ms`, `RPS = 738.8 req/s`, `0` lỗi 5xx.
+  - **100 CCU (1.000 reqs):** `p50 = 86.47 ms`, `p95 = 361.49 ms`, `p99 = 406.29 ms`, `RPS = 794.6 req/s`, `0` lỗi 5xx.
+  - **200 CCU (2.000 reqs):** `p50 = 252.06 ms`, `p95 = 409.94 ms`, `p99 = 428.21 ms`, `RPS = 732.1 req/s`, `0` lỗi 5xx.
+- `docs/acceptance/PHASE-2B-REPORT.md` & `docs/acceptance/images/phase-2b/01..06-*.png` — hồ sơ nghiệm thu `🔒 GATE 2B` kèm 6 ảnh chụp trực quan trên trình duyệt Desktop `1440×900` (`≥ 1366px`).
+
+### Fixed & Changed
+- `server/src/app.js` — mở rộng SPA fallback `app.get(['/', '/*splat'], ...)` để phục vụ `client/dist/index.html` trên cả đường dẫn gốc `/QuanLyThietBiCNTT/` và các đường dẫn con (`T2.6`).
+- `server/src/config/cors.js` — cho phép các request Same-Origin có kèm header `Origin` trùng với `Host` của máy chủ (khi trình duyệt tải `<script type="module" crossorigin>`, stylesheet và font `.woff2` nội bộ) (`T2.6`).
+- `server/src/modules/core/health/health.service.js` — bổ sung cơ chế gộp single-flight cho các truy vấn kiểm tra sức khỏe đồng thời (`T2.9`).
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.5 → v1.6 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 2B (`T2.6–T2.9`, `client/` React SPA + 15 component BVĐKKV Long Khánh UI Kit + 11/11 tests `vitest` PASS + mốc đo tải nền 50/100/200 CCU) — Lý do: đồng bộ hiện trạng hệ thống sau Phase 2B — Ảnh hưởng: chuẩn bị mở Phase 3 sau `🔒 GATE 2B`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase2b]` này.
+
+---
+
 ## [3.0.0-phase2a] — 2026-11-27 (Hoàn tất Phase 2A: Nền tảng `server/` Express 5 Modular API Core, `MSSQLStore` Touch Throttling 5p, Bảo mật SSO/CSRF/RBAC, `/api/v1/healthz`, OpenAPI 3.1 & IIS `web.config` — Chờ duyệt `🔒 GATE 2A`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T2.1` → `T2.5` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `28/28` unit & integration tests (`node --test server/tests/`) đạt `PASS`; đạt `0` findings với `self-audit.mjs --all` trên 143 files.

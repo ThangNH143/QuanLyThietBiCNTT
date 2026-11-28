@@ -14,8 +14,10 @@
     "dev": "npm --workspace=server run dev",
     "dev:server": "npm --workspace=server run dev",
     "dev:client": "npm --workspace=client run dev",
+    "typecheck": "npm --workspace=client run typecheck",
     "build": "npm --workspace=client run build",
     "test": "npm --workspace=server test",
+    "test:client": "npm --workspace=client test",
     "audit:self": "node .agents/skills/qltb-task-execution/scripts/self-audit.mjs --all"
   },
   "keywords": [],

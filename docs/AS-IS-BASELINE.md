@@ -1,10 +1,10 @@
 # 7. AS-IS-BASELINE.md — Hiện trạng Thực tế của Hệ thống (DB + Code)
 
 > **Dự án:** Hệ thống Quản lý Thiết bị CNTT (`QuanLyThietBiCNTT`)  
-> **Phiên bản:** 1.5 (Hoàn tất Phase 0, Phase 1A `V001–V007` 24 bảng, Phase 1B `02..06_sp_*.sql` 101 SP + 1 View & Phase 2A `server/` Express 5 Modular API Core + IIS `web.config` + PM2 `ecosystem.config.cjs`)  
-> **Cập nhật lần cuối:** 2026-11-27  
-> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase2a]`  
-> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng, Phase 0 (`T0.1–T0.3`), Phase 1A (`T1.1–T1.7`), Phase 1B (`T1.8–T1.14`) và Phase 2A (`T2.1–T2.5`) trên `QuanLyThietBiCNTT_DEV`; chờ duyệt `🔒 GATE 2A` để mở Phase 2B.
+> **Phiên bản:** 1.6 (Hoàn tất Phase 0, Phase 1A `V001–V007` 24 bảng, Phase 1B `02..06_sp_*.sql` 101 SP + 1 View, Phase 2A `server/` Express 5 Modular API Core & Phase 2B `client/` React 19 + Vite + TypeScript SPA + Bộ UI/UX BVĐKKV Long Khánh 15 Component + Đo tải nền 50/100/200 CCU)  
+> **Cập nhật lần cuối:** 2026-11-28  
+> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase2b]`  
+> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng, Phase 0 (`T0.1–T0.3`), Phase 1A (`T1.1–T1.7`), Phase 1B (`T1.8–T1.14`), Phase 2A (`T2.1–T2.5`) và Phase 2B (`T2.6–T2.9`) trên `QuanLyThietBiCNTT_DEV`; chờ duyệt `🔒 GATE 2B` để mở Phase 3.
 
 > [!CAUTION]
 > **Tài liệu này mô tả cái ĐANG CÓ, không phải cái sẽ làm.**
@@ -170,4 +170,4 @@ public/styles/main.css ; public/images/ (logo, nền bệnh viện, các icon PN
 ## 5. Phê duyệt Baseline (Điều kiện mở Phase 1 & Phase 2A)
 - ☑ Đã hoàn thành khảo sát 100% số liệu, schema, SP và source code thật (0 ô `CHƯA XÁC MINH`).
 - ☑ Chủ dự án đã duyệt toàn bộ quyết định bổ sung & xử lý Gap List `G1–G19` trong phiên 2026-11-20.
-- ☑ Đã hoàn tất **Phase 0 (`T0.1–T0.3`)** (`docs/acceptance/PHASE-0-REPORT.md`), **Phase 1A (`T1.1–T1.7`: `V001–V007`, 24 bảng, 3 TVP, 5 Filtered Unique Indexes, 23 Non-Clustered Indexes)** (`docs/acceptance/PHASE-1A-REPORT.md`), **Phase 1B (`T1.8–T1.14`: 101 Stored Procedures `02..06_sp_*.sql`, View `dbo.vw_DeviceCurrentStatus`, 7 bộ test SQL `ROLLBACK`)** (`docs/acceptance/PHASE-1B-REPORT.md`) và **Phase 2A (`T2.1–T2.5`: `server/` Express 5 Modular API Core, `MSSQLStore` Touch Throttling 5 phút, `apiResponse`/`AppError`/`pagination`/`csv`, `authMiddleware`/`csrfMiddleware`/`rateLimiter`/`auditLogService`, `/api/v1/healthz`, `openapi.yaml`, `web.config`, `ecosystem.config.cjs`, 28/28 tests PASS)** (`docs/acceptance/PHASE-2A-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; chờ phê duyệt **`🔒 GATE 2A`** để mở **Phase 2B**.
+- ☑ Đã hoàn tất **Phase 0 (`T0.1–T0.3`)** (`docs/acceptance/PHASE-0-REPORT.md`), **Phase 1A (`T1.1–T1.7`: `V001–V007`, 24 bảng, 3 TVP, 5 Filtered Unique Indexes, 23 Non-Clustered Indexes)** (`docs/acceptance/PHASE-1A-REPORT.md`), **Phase 1B (`T1.8–T1.14`: 101 Stored Procedures `02..06_sp_*.sql`, View `dbo.vw_DeviceCurrentStatus`, 7 bộ test SQL `ROLLBACK`)** (`docs/acceptance/PHASE-1B-REPORT.md`), **Phase 2A (`T2.1–T2.5`: `server/` Express 5 Modular API Core, `MSSQLStore` Touch Throttling 5 phút, `apiResponse`/`AppError`/`pagination`/`csv`, `authMiddleware`/`csrfMiddleware`/`rateLimiter`/`auditLogService`, `/api/v1/healthz`, `openapi.yaml`, `web.config`, `ecosystem.config.cjs`, 28/28 tests PASS)** (`docs/acceptance/PHASE-2A-REPORT.md`) và **Phase 2B (`T2.6–T2.9`: `client/` React 19 + Vite 6 + TypeScript + Tailwind CSS 100% Offline LAN, `<HospitalShell>` + 15 component `design-system/` chuẩn BVĐKKV Long Khánh, `shared/apiClient.ts` + 11/11 tests `vitest` PASS, `scripts/loadtest/baseline.js` 50/100/200 CCU `p95 < 500ms`)** (`docs/acceptance/PHASE-2B-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; chờ phê duyệt **`🔒 GATE 2B`** để mở **Phase 3**.
