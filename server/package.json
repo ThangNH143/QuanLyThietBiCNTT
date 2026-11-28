@@ -1,0 +1,25 @@
+{
+  "name": "@qltb/server",
+  "version": "3.0.0",
+  "private": true,
+  "description": "QuanLyThietBiCNTT v3.0 — Express 5 Modular REST API Server (BVĐKKV Long Khánh)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "docxtemplater": "^3.68.7",
+    "dotenv": "^17.1.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "mssql": "^11.0.1",
+    "pizzip": "^3.2.0",
+    "zod": "^3.24.2"
+  }
+}

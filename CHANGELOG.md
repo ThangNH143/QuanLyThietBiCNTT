@@ -4,6 +4,28 @@
 
 ---
 
+## [3.0.0-phase2a] — 2026-11-27 (Hoàn tất Phase 2A: Nền tảng `server/` Express 5 Modular API Core, `MSSQLStore` Touch Throttling 5p, Bảo mật SSO/CSRF/RBAC, `/api/v1/healthz`, OpenAPI 3.1 & IIS `web.config` — Chờ duyệt `🔒 GATE 2A`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T2.1` → `T2.5` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `28/28` unit & integration tests (`node --test server/tests/`) đạt `PASS`; đạt `0` findings với `self-audit.mjs --all` trên 143 files.
+
+### Added
+- `server/package.json` & `server/src/config/{env.js,db.js,cors.js}` + `server/tests/config/config.test.js` — cấu hình môi trường fail-fast (`SESSION_SECRET`, `DB_HOST`, `DB_DATABASE`, `DB_USER`, `DB_PASSWORD`) có tương thích ngược `APP_BASE_PATH ?? App_Base_Path` và `DB_HOST ?? DB_SERVER`; TDS Connection Pool (`min: 5, max: 50, idleTimeoutMillis: 30000, acquireTimeoutMillis: 30000`, kết nối lazy + `closePool()`); CORS tường minh theo `CORS_ORIGINS`; kiểm thử phân quyền `qltb_app` trên `QuanLyThietBiCNTT_DEV` gọi SP & CRUD `dbo.Sessions` thành công nhưng bị từ chối `SELECT` trực tiếp `dbo.Devices` (SQL Error `229`) (`T2.1`).
+- `server/src/shared/sessionStore.js`, `server/src/config/session.js` & `server/tests/shared/sessionStore.test.js` — `MSSQLStore` tối ưu cho 200 CCU: bỏ hoàn toàn DDL `CREATE TABLE` runtime (`G13`), Touch Throttling **5 phút** (20 request liên tiếp trong 5 phút chỉ chạy `0` lệnh `UPDATE Sessions`), tính hạn phiên theo đồng hồ SQL Server `DATEADD(SECOND, @ttlSeconds, GETDATE())`, không cache payload session trên RAM trong `get(sid)` để khóa tài khoản/xóa phiên có hiệu lực tức thì ở request kế tiếp; cấu hình cookie SSO `bv_lk.sid` (`HttpOnly`, `sameSite: 'lax'`, `saveUninitialized: false`) (`T2.2`).
+- `server/src/shared/{AppError,apiResponse,asyncHandler,pagination,csv}.js`, `server/src/middleware/{validate,errorHandler}.js` & `server/tests/shared/{errorHandler,csv}.test.js` — Envelope JSON chuẩn `{ success, message, data, meta, error }`; `extractPagedRecordsets` xử lý tự động cả 2 chiều `recordsets[]` (Nhóm A `[0]=total, [1]=data` và Nhóm B/C `[0]=data, [1]=totalItems` theo `DATA-SCHEMA.md` 4.1); `csv.js` xuất UTF-8 BOM (`\uFEFF`) mặc định dấu `,`, hỗ trợ `?delimiter=semicolon` (`;`) cho Excel Windows vùng `vi-VN` và chống CSV Formula Injection (`= + - @ \t \r \n`); `validate.js` ghi dữ liệu `zod` vào `req.validated` không ghi đè `req.query`/`req.params` chỉ đọc của Express 5; `errorHandler.js` ánh xạ đầy đủ `400/401/403/404/409(BUSINESS_RULE_VIOLATION)/409(CONCURRENT_MODIFICATION)/429/500`, mã SQL `50001/50004/50009/50010` + `2627/2601/547` và ẩn 100% `err.stack`/SQL khi lỗi `500` (`T2.3`).
+- `server/src/middleware/{authMiddleware,csrfMiddleware,rateLimiter}.js`, `server/src/modules/core/audit-logs/auditLog.service.js` & `server/tests/security.test.js` — `authMiddleware` theo mẫu **Auth Strategy Adapter** (mặc định `req.session.user` + điểm mở rộng `Bearer` token), chặn `403 PASSWORD_CHANGE_REQUIRED` khi `mustChangePassword = 1`, phân quyền `requireRole`; `csrfMiddleware` sinh & kiểm tra `X-CSRF-Token` bằng `crypto.timingSafeEqual`; `rateLimiter` giới hạn theo IP thật sau proxy; `auditLogService` gọi `dbo.sp_AuditLogs_Create` có `@pAppCode`, tự lọc đệ quy `password/passwordHash/token/csrfToken/secret/sid` và không làm gãy luồng chính nếu lỗi ghi log (`T2.4`).
+- `server/src/{app.js,server.js}`, `server/src/modules/core/{index.js,health/*}`, `server/src/modules/itam/index.js`, `server/docs/openapi.yaml` & `server/tests/app.test.js` — khung Express 5 Modular API Server đúng thứ tự 12 bước middleware (`PROJECT-RULES.md` Mục 7), `BasePath Stripper` Linh hoạt Kép (`/QuanLyThietBiCNTT/api/v1/*` & `/api/v1/*`), wildcard `/*splat`, `GET /api/v1/healthz` (`200 { status: "ok", db: "connected" }`), **Graceful Shutdown 15 giây** đóng HTTP server + dừng cron + `closePool()`, và đặc tả nền tảng OpenAPI 3.1 (`T2.5`).
+- `docs/acceptance/PHASE-2A-REPORT.md` — báo cáo nghiệm thu `🔒 GATE 2A`.
+
+### Changed
+- `web.config` — loại bỏ hoàn toàn handler `iisnode` và `maxConcurrentRequests="1"`, chuyển sang cấu hình thuần IIS ARR URL Rewrite Proxy `^(.*)$ → http://localhost:3000/{R:1}` (`T2.5`).
+- `ecosystem.config.cjs` — cập nhật entrypoint `./server/src/server.js`, chế độ `fork` (`instances: 1`), `kill_timeout: 15000` khớp Graceful Shutdown 15s, `0` mật khẩu/IP ghi cứng (`T2.5`).
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.4 → v1.5 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 2A (`T2.1–T2.5`, 28/28 tests PASS) — Lý do: đồng bộ hiện trạng hệ thống sau Phase 2A — Ảnh hưởng: chuẩn bị mở Phase 2B sau `🔒 GATE 2A`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase2a]` này.
+
+---
+
 ## [3.0.0-phase1b] — 2026-11-27 (Hoàn tất Phase 1B: 101 Stored Procedures `02..06_sp_*.sql`, View `vw_DeviceCurrentStatus` & 7 Bộ Test SQL `ROLLBACK` — Chờ duyệt `🔒 GATE 1B`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T1.8` → `T1.14` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `101/101` SP & `1/1` View đạt chuẩn `SET ANSI_NULLS ON; SET QUOTED_IDENTIFIER ON;`, `SET NOCOUNT ON; SET XACT_ABORT ON;`, `0` Dynamic SQL, `0` `ON DELETE CASCADE`; đạt `0` findings với `self-audit.mjs --all` trên 111 files.

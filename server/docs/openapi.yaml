@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: QuanLyThietBiCNTT v3.0 — BVĐKKV Long Khánh Modular REST API Server
+  version: 3.0.0-phase2a
+  description: >-
+    Đặc tả OpenAPI 3.1 cho Nền tảng REST API Server Đa-WebApp Nội bộ Bệnh viện Đa khoa Khu vực Long Khánh.
+    Phân tách rõ `/api/v1/core/*` (Lõi dùng chung đa-WebApp: SSO Auth, Tài khoản, Khoa/Phòng, Nhân sự,
+    Cấu hình hệ thống, Nhật ký kiểm toán, Healthz) và `/api/v1/itam/*` (Quản lý Thiết bị CNTT).
+servers:
+  - url: /QuanLyThietBiCNTT/api/v1
+    description: Production / IIS ARR Sub-path (/QuanLyThietBiCNTT)
+  - url: /api/v1
+    description: Direct API Server / Vite Dev Proxy (/api/v1)
+tags:
+  - name: Health
+    description: Kiểm tra sức khỏe dịch vụ API & kết nối SQL Server 2019
+  - name: Core - Auth & SSO
+    description: Xác thực phiên Cookie SSO (`bv_lk.sid` HttpOnly) & Double-Check CSRF (`X-CSRF-Token`)
+  - name: Core - Administration
+    description: Quản lý Tài khoản (`Accounts`), Cấu hình (`SystemSettings`) & Nhật ký (`AuditLogs`)
+  - name: Core - Master Data
+    description: Danh mục Khoa/Phòng (`Departments`) & Nhân sự (`Users`) dùng chung toàn bệnh viện
+  - name: ITAM - Dashboard & Reports
+    description: Tổng quan KPI & Trung tâm Báo cáo Đa chiều (Sử dụng thiết bị, Sửa chữa, Máy in/Mực)
+  - name: ITAM - Devices & Hardware
+    description: Quản lý Thiết bị (Quick Config, 360°, CSV Import, Tem QR) & Cụm 4 Tab Linh kiện
+  - name: ITAM - Assignments & Repairs
+    description: Bàn giao, Luân chuyển 1 bước, Sửa chữa nhiều linh kiện & Xuất PDF qua LibreOffice Queue
+  - name: ITAM - Printer & Ink
+    description: Hồ sơ Máy in, Kho Vật tư Mực, Phiếu nhập kho & Nhật ký Bơm mực
+
+components:
+  securitySchemes:
+    SessionCookieAuth:
+      type: apiKey
+      in: cookie
+      name: bv_lk.sid
+      description: Cookie phiên SSO HttpOnly lưu trên SQL Server `dbo.Sessions` (Touch Throttling 5 phút).
+    CsrfHeaderAuth:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Token chống CSRF gắn với phiên hiện tại (lấy từ `GET /api/v1/core/auth/csrf`).
+    BearerTokenAuth:
+      type: http
+      scheme: bearer
+      description: Điểm mở rộng Auth Strategy Adapter cho Mobile / External client tương lai.
+
+  schemas:
+    PaginationMeta:
+      type: object
+      required:
+        - page
+        - limit
+        - totalItems
+        - totalPages
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        totalItems:
+          type: integer
+          example: 410
+        totalPages:
+          type: integer
+          example: 21
+
+    ErrorDetail:
+      type: object
+      required:
+        - message
+      properties:
+        field:
+          type: string
+          example: code
+        message:
+          type: string
+          example: Mã thiết bị không được để trống
+
+    ErrorEnvelope:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - UNAUTHENTICATED
+                - FORBIDDEN
+                - PASSWORD_CHANGE_REQUIRED
+                - NOT_FOUND
+                - BUSINESS_RULE_VIOLATION
+                - CONCURRENT_MODIFICATION
+                - TOO_MANY_REQUESTS
+                - INTERNAL_ERROR
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Dữ liệu đầu vào không hợp lệ.
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+            requestId:
+              type: string
+              example: 550e8400-e29b-41d4-a716-446655440000
+
+    HealthStatusData:
+      type: object
+      required:
+        - status
+        - db
+        - timestamp
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+          example: ok
+        db:
+          type: string
+          enum: [connected, disconnected]
+          example: connected
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-11-27T14:00:00.000Z'
+
+    CsrfTokenData:
+      type: object
+      required:
+        - csrfToken
+      properties:
+        csrfToken:
+          type: string
+          example: a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90
+
+paths:
+  /healthz:
+    get:
+      tags:
+        - Health
+      summary: Kiểm tra sức khỏe API Server & kết nối SQL Server
+      operationId: getHealthStatus
+      responses:
+        '200':
+          description: Hệ thống và kết nối SQL Server hoạt động bình thường
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - message
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/HealthStatusData'
+        '500':
+          description: Lỗi kết nối cơ sở dữ liệu hoặc hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /core/auth/csrf:
+    get:
+      tags:
+        - Core - Auth & SSO
+      summary: Khởi tạo và lấy mã X-CSRF-Token cho phiên hiện tại
+      operationId: getCsrfToken
+      responses:
+        '200':
+          description: Trả về mã CSRF gắn với phiên
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - message
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/CsrfTokenData'
