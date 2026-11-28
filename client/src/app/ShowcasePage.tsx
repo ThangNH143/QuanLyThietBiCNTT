@@ -204,7 +204,8 @@ const SAMPLE_DEVICES: readonly ShowcaseDeviceRow[] = [
 ];
 
 export function ShowcasePage(): React.ReactElement {
-  const { account, activeRole, setDevRole } = useAuth();
+  const { account } = useAuth();
+  const [activeRole, setDevRole] = useState<UserRole>(account?.role ?? 'admin');
   const { showToast } = useToast();
 
   // Shell & Navigation state

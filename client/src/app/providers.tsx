@@ -27,7 +27,7 @@ export function AppProviders({ children }: { children: React.ReactNode }): React
   return (
     <AppErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider initialRole="admin">
+        <AuthProvider>
           <ToastProvider>{children}</ToastProvider>
         </AuthProvider>
       </QueryClientProvider>

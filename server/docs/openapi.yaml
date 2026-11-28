@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: QuanLyThietBiCNTT v3.0 — BVĐKKV Long Khánh Modular REST API Server
-  version: 3.0.0-phase2a
+  version: 3.0.0-phase3
   description: >-
     Đặc tả OpenAPI 3.1 cho Nền tảng REST API Server Đa-WebApp Nội bộ Bệnh viện Đa khoa Khu vực Long Khánh.
     Phân tách rõ `/api/v1/core/*` (Lõi dùng chung đa-WebApp: SSO Auth, Tài khoản, Khoa/Phòng, Nhân sự,
@@ -17,11 +17,11 @@ tags:
   - name: Core - Auth & SSO
     description: Xác thực phiên Cookie SSO (`bv_lk.sid` HttpOnly) & Double-Check CSRF (`X-CSRF-Token`)
   - name: Core - Administration
-    description: Quản lý Tài khoản (`Accounts`), Cấu hình (`SystemSettings`) & Nhật ký (`AuditLogs`)
+    description: Quản lý Tài khoản (`Accounts`), Cấu hình (`SystemSettings`) & Nhật ký (`AuditLogs`) — chỉ `admin`
   - name: Core - Master Data
     description: Danh mục Khoa/Phòng (`Departments`) & Nhân sự (`Users`) dùng chung toàn bệnh viện
   - name: ITAM - Dashboard & Reports
-    description: Tổng quan KPI & Trung tâm Báo cáo Đa chiều (Sử dụng thiết bị, Sửa chữa, Máy in/Mực)
+    description: Tổng quan 5 thẻ KPI & Trung tâm Báo cáo Đa chiều (Sử dụng thiết bị, Sửa chữa, xuất CSV UTF-8 BOM)
   - name: ITAM - Devices & Hardware
     description: Quản lý Thiết bị (Quick Config, 360°, CSV Import, Tem QR) & Cụm 4 Tab Linh kiện
   - name: ITAM - Assignments & Repairs
@@ -49,51 +49,28 @@ components:
   schemas:
     PaginationMeta:
       type: object
-      required:
-        - page
-        - limit
-        - totalItems
-        - totalPages
+      required: [page, limit, totalItems, totalPages]
       properties:
-        page:
-          type: integer
-          example: 1
-        limit:
-          type: integer
-          example: 20
-        totalItems:
-          type: integer
-          example: 410
-        totalPages:
-          type: integer
-          example: 21
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 20 }
+        totalItems: { type: integer, example: 410 }
+        totalPages: { type: integer, example: 21 }
 
     ErrorDetail:
       type: object
-      required:
-        - message
+      required: [message]
       properties:
-        field:
-          type: string
-          example: code
-        message:
-          type: string
-          example: Mã thiết bị không được để trống
+        field: { type: string, example: username }
+        message: { type: string, example: Tên đăng nhập không được để trống }
 
     ErrorEnvelope:
       type: object
-      required:
-        - success
-        - error
+      required: [success, error]
       properties:
-        success:
-          type: boolean
-          const: false
+        success: { type: boolean, const: false }
         error:
           type: object
-          required:
-            - code
-            - message
+          required: [code, message]
           properties:
             code:
               type: string
@@ -107,104 +84,277 @@ components:
                 - CONCURRENT_MODIFICATION
                 - TOO_MANY_REQUESTS
                 - INTERNAL_ERROR
-              example: VALIDATION_ERROR
-            message:
-              type: string
-              example: Dữ liệu đầu vào không hợp lệ.
+            message: { type: string }
             details:
               type: array
-              items:
-                $ref: '#/components/schemas/ErrorDetail'
-            requestId:
-              type: string
-              example: 550e8400-e29b-41d4-a716-446655440000
+              items: { $ref: '#/components/schemas/ErrorDetail' }
+            requestId: { type: string }
 
-    HealthStatusData:
+    AuthAccount:
       type: object
-      required:
-        - status
-        - db
-        - timestamp
+      required: [id, username, fullName, role, mustChangePassword, apps]
       properties:
-        status:
-          type: string
-          enum: [ok, degraded]
-          example: ok
-        db:
-          type: string
-          enum: [connected, disconnected]
-          example: connected
-        timestamp:
-          type: string
-          format: date-time
-          example: '2026-11-27T14:00:00.000Z'
-
-    CsrfTokenData:
-      type: object
-      required:
-        - csrfToken
-      properties:
-        csrfToken:
-          type: string
-          example: a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90
+        id: { type: integer, example: 1 }
+        username: { type: string, example: admin }
+        fullName: { type: string, example: Quản trị viên CNTT }
+        role: { type: string, enum: [admin, technician, viewer] }
+        deptName: { type: string, nullable: true }
+        userId: { type: integer, nullable: true }
+        isLocked: { type: boolean }
+        mustChangePassword: { type: boolean }
+        apps:
+          type: array
+          items: { type: string }
+          example: [itam]
 
 paths:
   /healthz:
     get:
-      tags:
-        - Health
+      tags: [Health]
       summary: Kiểm tra sức khỏe API Server & kết nối SQL Server
-      operationId: getHealthStatus
       responses:
-        '200':
-          description: Hệ thống và kết nối SQL Server hoạt động bình thường
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - success
-                  - message
-                  - data
-                properties:
-                  success:
-                    type: boolean
-                    const: true
-                  message:
-                    type: string
-                    example: OK
-                  data:
-                    $ref: '#/components/schemas/HealthStatusData'
-        '500':
-          description: Lỗi kết nối cơ sở dữ liệu hoặc hệ thống
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorEnvelope'
+        '200': { description: OK }
 
   /core/auth/csrf:
     get:
-      tags:
-        - Core - Auth & SSO
+      tags: [Core - Auth & SSO]
       summary: Khởi tạo và lấy mã X-CSRF-Token cho phiên hiện tại
-      operationId: getCsrfToken
+      responses:
+        '200': { description: Trả về `{ csrfToken }` }
+
+  /core/auth/me:
+    get:
+      tags: [Core - Auth & SSO]
+      summary: Lấy thông tin tài khoản hiện đang đăng nhập (tái kiểm tra trạng thái khóa trực tiếp từ DB)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ account, csrfToken }` }
+        '401': { description: Chưa đăng nhập hoặc tài khoản bị khóa }
+
+  /core/auth/login:
+    post:
+      tags: [Core - Auth & SSO]
+      summary: Đăng nhập SSO nội bộ (khóa tạm 15 phút sau 5 lần sai, `session.regenerate()`)
+      security: [{ CsrfHeaderAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: Trả về `{ account, csrfToken }` }
+        '401': { description: Sai tên đăng nhập hoặc mật khẩu (thông báo chung) }
+        '429': { description: Tài khoản bị khóa tạm 15 phút hoặc vượt rate limit IP }
+
+  /core/auth/logout:
+    post:
+      tags: [Core - Auth & SSO]
+      summary: Đăng xuất và hủy phiên trên `dbo.Sessions`
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã đăng xuất thành công }
+
+  /core/auth/change-password:
+    post:
+      tags: [Core - Auth & SSO]
+      summary: Đổi mật khẩu cá nhân (tự đặt `mustChangePassword = 0`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        '200': { description: Đổi mật khẩu thành công }
+        '400': { description: Mật khẩu hiện tại sai hoặc mật khẩu mới < 8 ký tự }
+
+  /core/accounts:
+    get:
+      tags: [Core - Administration]
+      summary: Danh sách phân trang Tài khoản (`admin`)
+      security: [{ SessionCookieAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: role
+          in: query
+          schema: { type: string, enum: [admin, technician, viewer] }
+        - name: isLocked
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200': { description: Danh sách tài khoản phân trang }
+        '403': { description: Không đủ quyền admin }
+    post:
+      tags: [Core - Administration]
+      summary: Tạo tài khoản mới (trả mật khẩu tạm 1 lần duy nhất, `mustChangePassword = 1`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo tài khoản thành công kèm `temporaryPassword` }
+        '403': { description: Không đủ quyền admin }
+        '409': { description: Trùng tên đăng nhập hoặc nhân sự đã gắn tài khoản khác }
+
+  /core/accounts/{id}:
+    put:
+      tags: [Core - Administration]
+      summary: Cập nhật họ tên, vai trò & nhân sự liên kết (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Cập nhật thành công }
+
+  /core/accounts/{id}/toggle-lock:
+    patch:
+      tags: [Core - Administration]
+      summary: Khóa / Mở khóa tài khoản tức thì (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Đã cập nhật trạng thái khóa }
+
+  /core/accounts/{id}/unlock:
+    patch:
+      tags: [Core - Administration]
+      summary: Gỡ khóa tạm 15 phút do đăng nhập sai (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Đã gỡ khóa tạm }
+
+  /core/accounts/{id}/reset-password:
+    post:
+      tags: [Core - Administration]
+      summary: Đặt lại mật khẩu tạm hiện 1 lần và đặt `mustChangePassword = 1` (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Trả về `{ account, temporaryPassword }` }
+
+  /core/settings:
+    get:
+      tags: [Core - Administration]
+      summary: Lấy toàn bộ cấu hình `dbo.SystemSettings` (`admin`)
+      security: [{ SessionCookieAuth: [] }]
+      parameters:
+        - name: appCode
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Danh sách khóa cấu hình }
+    put:
+      tags: [Core - Administration]
+      summary: Lưu hàng loạt `SystemSettings` và làm mới cache tức thì (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Lưu cấu hình thành công }
+
+  /core/audit-logs:
+    get:
+      tags: [Core - Administration]
+      summary: Tra cứu Nhật ký hệ thống phân trang theo `appCode`, tài khoản, hành động, thời gian (`admin`)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách nhật ký phân trang }
+
+  /core/departments/dropdown:
+    get:
+      tags: [Core - Master Data]
+      summary: Danh sách Khoa/Phòng active cho bộ lọc Select (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Khoa/Phòng }
+
+  /core/users/dropdown:
+    get:
+      tags: [Core - Master Data]
+      summary: Danh sách Nhân sự cho bộ lọc Select (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Nhân sự }
+
+  /itam/device-types/dropdown:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Loại Thiết bị active cho bộ lọc Select (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Loại thiết bị }
+
+  /itam/dashboard/summary:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Tổng quan 5 thẻ KPI, phân bố theo loại thiết bị, phiếu sửa tồn đọng & cảnh báo máy in (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ kpi, devicesByType, pendingRepairs, printerWarnings }` }
+
+  /itam/dashboard/reports/device-usage:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Báo cáo Tình trạng Sử dụng Thiết bị (Ma trận Khoa/Phòng × Loại máy + Chi tiết) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ summaryByDeptAndType, items }` kèm `meta.truncated` }
+
+  /itam/dashboard/reports/device-usage/export:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Xuất CSV UTF-8 BOM Báo cáo Sử dụng Thiết bị (hỗ trợ `?delimiter=semicolon`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
       responses:
         '200':
-          description: Trả về mã CSRF gắn với phiên
+          description: Stream file CSV UTF-8 BOM
           content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - success
-                  - message
-                  - data
-                properties:
-                  success:
-                    type: boolean
-                    const: true
-                  message:
-                    type: string
-                    example: OK
-                  data:
-                    $ref: '#/components/schemas/CsrfTokenData'
+            text/csv: {}
+
+  /itam/dashboard/reports/repairs:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Báo cáo Tổng hợp Sửa chữa (KPI, nhóm theo Loại máy & Khoa/Phòng, chi tiết) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ kpi, summaryByType, summaryByDept, items }` kèm `meta.truncated` }
+
+  /itam/dashboard/reports/repairs/export:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Xuất CSV UTF-8 BOM Báo cáo Sửa chữa (hỗ trợ `?delimiter=semicolon`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: Stream file CSV UTF-8 BOM
+          content:
+            text/csv: {}

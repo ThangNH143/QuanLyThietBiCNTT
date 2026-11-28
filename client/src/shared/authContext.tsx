@@ -1,14 +1,15 @@
 /**
  * client/src/shared/authContext.tsx
- * Centralized Authentication & SSO Session Context + Phase 2B Dev Role Switcher state.
+ * Live SSO Session Authentication Context for QuanLyThietBiCNTT v3.0 SPA.
  * Reference: docs/ARCHITECTURE.md Section 2.2, docs/API-CONTRACTS.md Section 1.3 & 2.1,
- *            docs/UI-DESIGN.md Section 3.
+ *            docs/UI-DESIGN.md Section 4.1.
  *
  * Security Rules:
  *  - ZERO auth/session/CSRF tokens stored in localStorage or sessionStorage.
- *  - Bridges `activeRole` into `<RoleProvider>` from `design-system/components/RequireRole.tsx`.
- *  - Connects `apiClient` global error handlers for `401 UNAUTHENTICATED` (with `?next=` mobile QR support),
- *    `403 PASSWORD_CHANGE_REQUIRED`, and `409 CONCURRENT_MODIFICATION`.
+ *  - Bootstraps session on mount via `GET /api/v1/core/auth/csrf` & `GET /api/v1/core/auth/me`.
+ *  - Synchronizes `activeRole` into `<RoleProvider>` from `design-system/components/RequireRole.tsx`.
+ *  - Handles `401 UNAUTHENTICATED` (with `?next=` mobile QR redirect), `403 PASSWORD_CHANGE_REQUIRED`
+ *    (opens non-closable forced ChangePasswordModal), and `409 CONCURRENT_MODIFICATION`.
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import {
   apiClient,
   ApiClientError,
   clearCsrfToken,
+  fetchCsrfToken,
   registerApiClientHandlers,
   setCsrfToken
 } from './apiClient';
@@ -25,65 +27,36 @@ import type { AuthAccount, UserRole } from './types';
 export interface AuthContextValue {
   account: AuthAccount | null;
   activeRole: UserRole;
-  devRole: UserRole;
-  setDevRole: (role: UserRole) => void;
+  isLoadingSession: boolean;
   isAuthenticated: boolean;
   mustChangePasswordRequired: boolean;
   setMustChangePasswordRequired: (required: boolean) => void;
   concurrentModificationError: string | null;
   clearConcurrentModificationError: () => void;
   lastUnauthorizedRedirectUrl: string | null;
+  refreshSession: () => Promise<AuthAccount | null>;
+  login: (username: string, password: string) => Promise<AuthAccount>;
+  logout: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<AuthAccount>;
   setAccountSession: (account: AuthAccount | null, csrfToken?: string | null) => void;
   logoutLocal: () => void;
 }
 
-const DEFAULT_DEV_ACCOUNTS: Record<UserRole, AuthAccount> = {
-  admin: {
-    id: 1,
-    username: 'admin',
-    fullName: 'Nguyễn Hoàng Thắng',
-    role: 'admin',
-    deptName: 'Phòng Công Nghệ Thông Tin',
-    mustChangePassword: false,
-    apps: ['itam', 'reports']
-  },
-  technician: {
-    id: 2,
-    username: 'kythuat.cntt',
-    fullName: 'Trần Minh Khoa',
-    role: 'technician',
-    deptName: 'Phòng Công Nghệ Thông Tin',
-    mustChangePassword: false,
-    apps: ['itam']
-  },
-  viewer: {
-    id: 3,
-    username: 'xem.khoanoi',
-    fullName: 'BS. Lê Thị Hồng Hạnh',
-    role: 'viewer',
-    deptName: 'Khoa Nội Tổng Hợp',
-    mustChangePassword: false,
-    apps: ['itam']
-  }
-};
-
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export interface AuthProviderProps {
-  initialRole?: UserRole;
   initialAccount?: AuthAccount | null;
   onNavigateLogin?: (loginRedirectUrl: string) => void;
   children: React.ReactNode;
 }
 
 export function AuthProvider({
-  initialRole = 'admin',
   initialAccount = null,
   onNavigateLogin,
   children
 }: AuthProviderProps): React.ReactElement {
-  const [devRole, setDevRoleState] = useState<UserRole>(initialRole);
   const [account, setAccount] = useState<AuthAccount | null>(initialAccount);
+  const [isLoadingSession, setIsLoadingSession] = useState<boolean>(initialAccount === null);
   const [mustChangePasswordRequired, setMustChangePasswordRequired] = useState<boolean>(
     Boolean(initialAccount?.mustChangePassword)
   );
@@ -94,23 +67,12 @@ export function AuthProvider({
     null
   );
 
-  const activeAccount = account ?? DEFAULT_DEV_ACCOUNTS[devRole];
-  const activeRole: UserRole = activeAccount.role;
-
-  const setDevRole = useCallback((nextRole: UserRole) => {
-    setDevRoleState(nextRole);
-    setAccount((prev) => (prev ? { ...prev, role: nextRole } : null));
-  }, []);
+  const activeRole: UserRole = account?.role ?? 'viewer';
 
   const setAccountSession = useCallback(
     (nextAccount: AuthAccount | null, csrfToken?: string | null) => {
       setAccount(nextAccount);
-      if (nextAccount) {
-        setDevRoleState(nextAccount.role);
-        setMustChangePasswordRequired(Boolean(nextAccount.mustChangePassword));
-      } else {
-        setMustChangePasswordRequired(false);
-      }
+      setMustChangePasswordRequired(Boolean(nextAccount?.mustChangePassword));
       if (csrfToken !== undefined) {
         setCsrfToken(csrfToken);
       }
@@ -127,6 +89,64 @@ export function AuthProvider({
   const clearConcurrentModificationError = useCallback(() => {
     setConcurrentModificationError(null);
   }, []);
+
+  const refreshSession = useCallback(async (): Promise<AuthAccount | null> => {
+    setIsLoadingSession(true);
+    try {
+      await fetchCsrfToken().catch(() => '');
+      const data = await apiClient.get<{ account: AuthAccount; csrfToken?: string | null }>(
+        '/api/v1/core/auth/me'
+      );
+      setAccountSession(data.account, data.csrfToken);
+      return data.account;
+    } catch {
+      setAccount(null);
+      setMustChangePasswordRequired(false);
+      return null;
+    } finally {
+      setIsLoadingSession(false);
+    }
+  }, [setAccountSession]);
+
+  const login = useCallback(
+    async (username: string, password: string): Promise<AuthAccount> => {
+      const data = await apiClient.post<{ account: AuthAccount; csrfToken: string }>(
+        '/api/v1/core/auth/login',
+        { username, password }
+      );
+      setAccountSession(data.account, data.csrfToken);
+      return data.account;
+    },
+    [setAccountSession]
+  );
+
+  const logout = useCallback(async (): Promise<void> => {
+    try {
+      await apiClient.post('/api/v1/core/auth/logout');
+    } catch {
+      // Clear client state even if session already expired on server
+    } finally {
+      logoutLocal();
+    }
+  }, [logoutLocal]);
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<AuthAccount> => {
+      const data = await apiClient.post<{ account: AuthAccount; csrfToken?: string | null }>(
+        '/api/v1/core/auth/change-password',
+        { currentPassword, newPassword }
+      );
+      setAccountSession(data.account, data.csrfToken);
+      return data.account;
+    },
+    [setAccountSession]
+  );
+
+  useEffect(() => {
+    if (initialAccount === null) {
+      void refreshSession();
+    }
+  }, [initialAccount, refreshSession]);
 
   useEffect(() => {
     const unregister = registerApiClientHandlers({
@@ -151,28 +171,34 @@ export function AuthProvider({
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      account: activeAccount,
+      account,
       activeRole,
-      devRole,
-      setDevRole,
-      isAuthenticated: Boolean(activeAccount),
+      isLoadingSession,
+      isAuthenticated: Boolean(account),
       mustChangePasswordRequired,
       setMustChangePasswordRequired,
       concurrentModificationError,
       clearConcurrentModificationError,
       lastUnauthorizedRedirectUrl,
+      refreshSession,
+      login,
+      logout,
+      changePassword,
       setAccountSession,
       logoutLocal
     }),
     [
-      activeAccount,
+      account,
       activeRole,
-      devRole,
-      setDevRole,
+      isLoadingSession,
       mustChangePasswordRequired,
       concurrentModificationError,
       clearConcurrentModificationError,
       lastUnauthorizedRedirectUrl,
+      refreshSession,
+      login,
+      logout,
+      changePassword,
       setAccountSession,
       logoutLocal
     ]
@@ -180,9 +206,7 @@ export function AuthProvider({
 
   return (
     <AuthContext.Provider value={value}>
-      <RoleProvider role={activeRole} onRoleChange={setDevRole}>
-        {children}
-      </RoleProvider>
+      <RoleProvider role={activeRole}>{children}</RoleProvider>
     </AuthContext.Provider>
   );
 }

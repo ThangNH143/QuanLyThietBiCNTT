@@ -4,6 +4,27 @@
 
 ---
 
+## [3.0.0-phase3] — 2026-11-28 (Hoàn tất Phase 3: SSO Auth `/login` + Ép Đổi Mật khẩu Lần đầu, Quản trị Core `Accounts/Settings/AuditLogs` & Dashboard 5 Thẻ KPI + Trung tâm Báo cáo Đa chiều — Chờ duyệt `🔒 GATE 3`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T3.1` → `T3.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `31/31` Backend tests (`node --test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer` + tài khoản ép đổi mật khẩu) đạt `0` lỗi Console & `0` CDN ngoài Internet; `self-audit.mjs --all` đạt `0` findings trên 215 files.
+
+### Added
+- `server/src/modules/core/auth/{auth.validators,auth.service,auth.controller,auth.routes}.js`, `client/src/features/auth/{LoginPage,ChangePasswordModal}.tsx` & `server/tests/core/auth.test.js` — triển khai trọn bộ SSO Auth (`/api/v1/core/auth/{csrf,me,login,logout,change-password}`): hỗ trợ `?next=` bảo toàn deep-link QR di động, thông báo đăng nhập sai chung, khóa tạm 15 phút sau 5 lần sai (`429 TOO_MANY_REQUESTS`), `req.session.regenerate()` + xoay CSRF token khi đăng nhập, Modal ép đổi mật khẩu lần đầu (`mustChangePassword = 1`) khóa cứng không có nút đóng (`T3.1`).
+- `server/src/modules/core/{accounts,settings,audit-logs}/*`, `client/src/features/admin/{api.ts,AccountsPage.tsx,SettingsPage.tsx,AuditLogsPage.tsx}` & `server/tests/core/admin.test.js` — module Quản trị Core chỉ dành cho `admin` (`403 FORBIDDEN` cho `technician`/`viewer` và ẩn hoàn toàn nhóm menu `⚙️ Quản trị` trên Sidebar): quản lý tài khoản kèm mật khẩu tạm chỉ hiện 1 lần, khóa tài khoản hủy phiên tức thì trong `dbo.Sessions`, lưu `SystemSettings` xóa bộ nhớ đệm ngay, lọc `AuditLogs` theo `appCode`, tài khoản, hành động và khoảng ngày (`T3.2`).
+- `server/src/modules/itam/dashboard/*`, `client/src/features/dashboard/{api.ts,DashboardPage.tsx,DeviceUsageReportTab.tsx,RepairReportTab.tsx}` & `server/tests/itam/dashboard.test.js` — Trang chủ Dashboard **5 thẻ KPI** trên hàng đầu (`Tổng TB hoạt động` kèm phụ đề `Tạm ngưng`, `Đang sử dụng`, `Trong kho`, `Đang sửa chữa`, `Sắp hết bảo hành`: `410 + 0 = 410`) + 2 màn hình Báo cáo Đa chiều (Báo cáo Sử dụng Thiết bị với Ma trận Khoa/Phòng × Loại máy khớp 100% danh sách chi tiết `410`, Báo cáo Sửa chữa với 4 KPI giờ/chi phí) kèm `<PrintHeader>` in A4 ngang và xuất CSV UTF-8 BOM hỗ trợ cả dấu `,` lẫn `?delimiter=semicolon` (`;`) (`T3.3`).
+- `docs/acceptance/PHASE-3-REPORT.md` & `docs/acceptance/images/phase-3/01..10-*.png` — hồ sơ nghiệm thu `🔒 GATE 3` kèm bộ 10 ảnh chụp trực quan đủ 3 vai trò.
+
+### Changed
+- `client/src/shared/authContext.tsx`, `client/src/app/{router,providers}.tsx` — chuyển sang phiên đăng nhập SSO thật (`/core/auth/me` + `<AuthenticatedShellLayout>` + `<AdminOnlyGuard>` + `<ChangePasswordModal forced />`).
+- `server/src/modules/core/index.js` & `server/src/modules/itam/index.js` — gắn các router Phase 3 cùng 3 endpoint dropdown chỉ đọc (`/core/departments/dropdown`, `/core/users/dropdown`, `/itam/device-types/dropdown`) phục vụ bộ lọc Báo cáo & Tài khoản.
+- `server/docs/openapi.yaml` — nâng phiên bản đặc tả lên `3.0.0-phase3` và bổ sung đầy đủ toàn bộ endpoint Auth, Accounts, Settings, AuditLogs, Dropdowns và Dashboard/Reports.
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.6 → v1.7 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 3 (`T3.1–T3.3`) — Lý do: đồng bộ hiện trạng hệ thống sau Phase 3 — Ảnh hưởng: chuẩn bị mở Phase 4 sau `🔒 GATE 3`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase3]` này.
+
+---
+
 ## [3.0.0-phase2b] — 2026-11-28 (Hoàn tất Phase 2B: Nền tảng `client/` React 19 + Vite 6 + TypeScript SPA 100% Offline LAN, Bộ UI/UX BVĐKKV Long Khánh `<HospitalShell>` + 15 Component Dùng Chung, Tầng `shared/apiClient.ts` & Đo Tải Nền 50/100/200 CCU — Chờ duyệt `🔒 GATE 2B`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T2.6` → `T2.9` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `tsc --noEmit` & `vite build` đạt `0` lỗi; `11/11` Vitest unit tests (`client/src/shared/__tests__/shared.test.ts`) và `28/28` Backend tests đạt `PASS`; kiểm thử trình duyệt trực tiếp tại `http://localhost:3000/QuanLyThietBiCNTT/` đạt `0` lỗi Console & `0` request CDN/Google Fonts ngoài Internet; đạt `0` findings với `self-audit.mjs --all` trên 183 files.

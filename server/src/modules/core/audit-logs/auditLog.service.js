@@ -13,6 +13,7 @@
 
 import { poolPromise as defaultPoolPromise, sql as defaultSql } from '../../../config/db.js';
 import { extractClientIp } from '../../../middleware/rateLimiter.js';
+import { extractPagedRecordsets, parsePagination } from '../../../shared/pagination.js';
 
 const SENSITIVE_KEY_PATTERN =
   /^(password|newpassword|currentpassword|oldpassword|temporarypassword|temppassword|passwordhash|hash|token|csrftoken|xcsrftoken|accesstoken|refreshtoken|secret|sessionsecret|sid|cookie|authorization)$/i;
@@ -139,10 +140,52 @@ export async function logAudit(entry = {}, options = {}) {
   }
 }
 
+/**
+ * Retrieves paginated AuditLogs filtered by `appCode`, `username`, `action`, `entityType`,
+ * `startDate`, `endDate`, and `search` via `dbo.sp_AuditLogs_GetPaged`.
+ *
+ * @param {Record<string, any>} [query={}]
+ * @param {{ pool?: PromiseLike<any>, sql?: typeof defaultSql }} [options={}]
+ */
+export async function getAuditLogsPaged(query = {}, options = {}) {
+  const pool = await (options.pool || defaultPoolPromise);
+  const sqlLib = options.sql || defaultSql;
+
+  const { page, limit, offset } = parsePagination(query);
+  const appCode = query.appCode && query.appCode !== 'all' ? String(query.appCode).trim() : null;
+  const username = query.username ? String(query.username).trim() : null;
+  const action = query.action && query.action !== 'all' ? String(query.action).trim() : null;
+  const entityType =
+    query.entityType && query.entityType !== 'all' ? String(query.entityType).trim() : null;
+  const startDate = query.startDate ? new Date(`${query.startDate}T00:00:00`) : null;
+  const endDate = query.endDate ? new Date(`${query.endDate}T00:00:00`) : null;
+  const search = query.search ? String(query.search).trim() : null;
+
+  const result = await pool
+    .request()
+    .input('pOffset', sqlLib.Int, offset)
+    .input('pLimit', sqlLib.Int, limit)
+    .input('pAppCode', sqlLib.VarChar(30), appCode)
+    .input('pUsername', sqlLib.VarChar(50), username)
+    .input('pAction', sqlLib.VarChar(50), action)
+    .input('pEntityType', sqlLib.VarChar(50), entityType)
+    .input('pStartDate', sqlLib.DateTime, startDate)
+    .input('pEndDate', sqlLib.DateTime, endDate)
+    .input('pSearch', sqlLib.NVarChar(100), search)
+    .execute('dbo.sp_AuditLogs_GetPaged');
+
+  const extracted = extractPagedRecordsets(result, { page, limit, order: 'dataFirst' });
+  return {
+    items: extracted.items,
+    pagination: extracted.pagination
+  };
+}
+
 export const auditLogService = {
   sanitizeAuditPayload,
   log: logAudit,
-  logAudit
+  logAudit,
+  getAuditLogsPaged
 };
 
 export default auditLogService;
