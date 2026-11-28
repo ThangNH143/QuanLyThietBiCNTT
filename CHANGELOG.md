@@ -4,6 +4,26 @@
 
 ---
 
+## [3.0.0-phase4] — 2026-11-28 (Hoàn tất Phase 4: Danh mục Nền `Departments`, `Users`, `DeviceTypes` + `isPrinter` & Cụm 4 Tab Linh kiện `/hardware` — Chờ duyệt `🔒 GATE 4`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T4.1` → `T4.2` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `33/33` Backend tests (`node --test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer`) đạt `0` lỗi Console & `0` CDN ngoài Internet; `self-audit.mjs --all` đạt `0` findings trên 254 files; `rowCounts` 24 bảng khớp 100% (`NFR-06`).
+
+### Added
+- `server/src/modules/core/departments/*`, `server/src/modules/core/users/*`, `server/src/modules/itam/device-types/*`, `client/src/features/master-data/{api.ts,DepartmentsPage.tsx,DeviceTypesPage.tsx}` & `server/tests/core/masterData.test.js` — triển khai trọn bộ CRUD + dropdown cho Khoa/Phòng (hỗ trợ lọc `code`), Nhân sự `dbo.Users` (tích hợp Tab/Modal trong `/departments`, tự sinh `Id` có `UPDLOCK/HOLDLOCK` khi không truyền `id` từ HIS) và Loại Thiết bị (hỗ trợ cờ `isPrinter`); phân quyền `viewer`/`technician` chỉ xem (`403` khi ghi), `admin` toàn quyền (`T4.1`).
+- `server/src/modules/itam/{hardware-types,hardwares,hardware-units,device-hardware}/*`, `client/src/features/hardware/{api.ts,HardwarePage.tsx,HardwareUnitsTab.tsx,HardwaresTab.tsx,HardwareTypesTab.tsx,DeviceHardwareTab.tsx}` & `server/tests/itam/hardware.test.js` — triển khai trọn bộ Cụm 4 Tab Linh kiện (`/hardware`: Cá thể linh kiện, Mẫu phần cứng, Loại phần cứng, Gán / Gỡ linh kiện): bắt buộc gửi đủ `hardwareTypeId` khi sửa Mẫu phần cứng, tạo `HardwareUnits` không bắt buộc `serialNumber` & tự sinh mã ≤ 60 ký tự, bảo hành sạch `0` dòng `1900-01-01`, gắn/gỡ theo thuật toán diff (TVP `dbo.tt_IdList`) bảo toàn `attachedDate` và chặn gỡ (`409`) khi linh kiện đang nằm trong phiếu sửa chữa mở (`T4.2`).
+- `docs/acceptance/PHASE-4-REPORT.md` & `docs/acceptance/images/phase-4/01..10-*.png` — hồ sơ nghiệm thu `🔒 GATE 4` kèm bộ 10 ảnh chụp trực quan đủ 3 vai trò.
+
+### Changed
+- `server/src/modules/core/index.js` & `server/src/modules/itam/index.js` — gắn đầy đủ các router CRUD `departments`, `users`, `device-types`, `hardware-types`, `hardwares`, `hardware-units`, `device-hardware`.
+- `client/src/app/router.tsx` — thay thế 3 placeholder bằng `<DepartmentsPage />`, `<DeviceTypesPage />`, `<HardwarePage />` và cập nhật `ROUTE_TITLES`.
+- `server/docs/openapi.yaml` — bổ sung đầy đủ toàn bộ endpoint Phase 4 (`T4.1–T4.2`).
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.7 → v1.8 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 4 (`T4.1–T4.2`) — Lý do: đồng bộ hiện trạng hệ thống sau Phase 4 — Ảnh hưởng: chuẩn bị mở Phase 5 sau `🔒 GATE 4`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase4]` này.
+
+---
+
 ## [3.0.0-phase3] — 2026-11-28 (Hoàn tất Phase 3: SSO Auth `/login` + Ép Đổi Mật khẩu Lần đầu, Quản trị Core `Accounts/Settings/AuditLogs` & Dashboard 5 Thẻ KPI + Trung tâm Báo cáo Đa chiều — Chờ duyệt `🔒 GATE 3`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T3.1` → `T3.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `31/31` Backend tests (`node --test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer` + tài khoản ép đổi mật khẩu) đạt `0` lỗi Console & `0` CDN ngoài Internet; `self-audit.mjs --all` đạt `0` findings trên 215 files.

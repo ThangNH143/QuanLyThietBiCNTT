@@ -1,10 +1,10 @@
 # 7. AS-IS-BASELINE.md — Hiện trạng Thực tế của Hệ thống (DB + Code)
 
 > **Dự án:** Hệ thống Quản lý Thiết bị CNTT (`QuanLyThietBiCNTT`)  
-> **Phiên bản:** 1.7 (Hoàn tất Phase 0, Phase 1A `V001–V007`, Phase 1B `02..06_sp_*.sql`, Phase 2A `server/` API Core, Phase 2B `client/` React SPA + UI Kit & Phase 3 `T3.1–T3.3` SSO Auth, Quản trị Core `Accounts/Settings/AuditLogs` & Dashboard 5 KPI + Báo cáo Đa chiều)  
+> **Phiên bản:** 1.8 (Hoàn tất Phase 0–3 & Phase 4 `T4.1–T4.2`: Danh mục nền `Departments`, `Users`, `DeviceTypes` + cờ `isPrinter` & Cụm 4 Tab Linh kiện `/hardware`)  
 > **Cập nhật lần cuối:** 2026-11-28  
-> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase3]`  
-> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng, Phase 0 (`T0.1–T0.3`), Phase 1A (`T1.1–T1.7`), Phase 1B (`T1.8–T1.14`), Phase 2A (`T2.1–T2.5`), Phase 2B (`T2.6–T2.9`) và Phase 3 (`T3.1–T3.3`) trên `QuanLyThietBiCNTT_DEV`; chờ duyệt `🔒 GATE 3` để mở Phase 4.
+> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase4]`  
+> **Trạng thái:** ☑ Đã hoàn tất khảo sát hiện trạng, Phase 0 (`T0.1–T0.3`), Phase 1A (`T1.1–T1.7`), Phase 1B (`T1.8–T1.14`), Phase 2A (`T2.1–T2.5`), Phase 2B (`T2.6–T2.9`), Phase 3 (`T3.1–T3.3`) và Phase 4 (`T4.1–T4.2`) trên `QuanLyThietBiCNTT_DEV`; chờ duyệt `🔒 GATE 4` để mở Phase 5.
 
 > [!CAUTION]
 > **Tài liệu này mô tả cái ĐANG CÓ, không phải cái sẽ làm.**
@@ -170,4 +170,4 @@ public/styles/main.css ; public/images/ (logo, nền bệnh viện, các icon PN
 ## 5. Phê duyệt Baseline (Điều kiện mở Phase 1 & Phase 2A)
 - ☑ Đã hoàn thành khảo sát 100% số liệu, schema, SP và source code thật (0 ô `CHƯA XÁC MINH`).
 - ☑ Chủ dự án đã duyệt toàn bộ quyết định bổ sung & xử lý Gap List `G1–G19` trong phiên 2026-11-20.
-- ☑ Đã hoàn tất **Phase 0** (`PHASE-0-REPORT.md`), **Phase 1A** (`PHASE-1A-REPORT.md`), **Phase 1B** (`PHASE-1B-REPORT.md`), **Phase 2A** (`PHASE-2A-REPORT.md`), **Phase 2B** (`PHASE-2B-REPORT.md`) và **Phase 3 (`T3.1–T3.3`: SSO Auth `/login` + ép đổi MK lần đầu, Quản trị Core `Accounts/Settings/AuditLogs`, Dashboard 5 thẻ KPI + Báo cáo Sử dụng Thiết bị & Sửa chữa + In A4 + Xuất CSV `,`/`;`, 31/31 Backend tests PASS, 11/11 Vitest PASS, 10 ảnh nghiệm thu 3 vai trò)** (`docs/acceptance/PHASE-3-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; chờ phê duyệt **`🔒 GATE 3`** để mở **Phase 4**.
+- ☑ Đã hoàn tất **Phase 0** (`PHASE-0-REPORT.md`), **Phase 1A** (`PHASE-1A-REPORT.md`), **Phase 1B** (`PHASE-1B-REPORT.md`), **Phase 2A** (`PHASE-2A-REPORT.md`), **Phase 2B** (`PHASE-2B-REPORT.md`), **Phase 3** (`PHASE-3-REPORT.md`) và **Phase 4 (`T4.1–T4.2`: Danh mục nền `Departments`, `Users` tự sinh Id, `DeviceTypes` + cờ `isPrinter` & Cụm 4 Tab Linh kiện `/hardware` với thuật toán diff bảo toàn `attachedDate` và chặn gỡ khi đang sửa `409`, 33/33 Backend tests PASS, 11/11 Vitest PASS, 10 ảnh nghiệm thu 3 vai trò)** (`docs/acceptance/PHASE-4-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; chờ phê duyệt **`🔒 GATE 4`** để mở **Phase 5**.

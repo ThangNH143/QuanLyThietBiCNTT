@@ -24,6 +24,9 @@ import { AccountsPage } from '../features/admin/AccountsPage';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { AuditLogsPage } from '../features/admin/AuditLogsPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { DepartmentsPage } from '../features/master-data/DepartmentsPage';
+import { DeviceTypesPage } from '../features/master-data/DeviceTypesPage';
+import { HardwarePage } from '../features/hardware/HardwarePage';
 import { HOSPITAL_NAVIGATION } from './navigation';
 
 const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -42,6 +45,18 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
   '/reports/printer-ink': {
     title: 'Báo cáo Máy in & Vật tư Mực (Phase 7)',
     subtitle: 'Thống kê bơm mực, thay Drum & Hộp mực'
+  },
+  '/departments': {
+    title: 'Danh mục Khoa / Phòng & Nhân sự Bệnh viện',
+    subtitle: 'Danh mục lõi dùng chung (Core Platform): Khoa/Phòng & Nhân sự dbo.Users'
+  },
+  '/device-types': {
+    title: 'Danh mục Loại Thiết bị CNTT',
+    subtitle: 'Quản lý loại thiết bị & cờ nhận diện Máy in (isPrinter)'
+  },
+  '/hardware': {
+    title: 'Cụm Linh kiện & Phần cứng (4 Tabs)',
+    subtitle: 'Cá thể linh kiện, Mẫu phần cứng, Loại phần cứng & Gán/Gỡ theo lịch sử diff'
   },
   '/admin/accounts': {
     title: 'Quản trị — Tài khoản Đăng nhập SSO',
@@ -238,19 +253,12 @@ export function AppRouter(): React.ReactElement {
             }
           />
 
-          {/* Upcoming Phases 4–7 placeholders */}
-          <Route
-            path="/departments"
-            element={<UpcomingPhasePlaceholder title="Danh mục Khoa / Phòng & Nhân sự" phaseLabel="Phase 4 (T4.1)" />}
-          />
-          <Route
-            path="/device-types"
-            element={<UpcomingPhasePlaceholder title="Danh mục Loại Thiết bị" phaseLabel="Phase 4 (T4.1)" />}
-          />
-          <Route
-            path="/hardware"
-            element={<UpcomingPhasePlaceholder title="Cụm 4 Tab Linh kiện" phaseLabel="Phase 4 (T4.2)" />}
-          />
+          {/* Phase 4 — Master Data & 4-Tab Hardware Hub */}
+          <Route path="/departments" element={<DepartmentsPage />} />
+          <Route path="/device-types" element={<DeviceTypesPage />} />
+          <Route path="/hardware" element={<HardwarePage />} />
+
+          {/* Upcoming Phases 5–7 placeholders */}
           <Route
             path="/devices"
             element={<UpcomingPhasePlaceholder title="Danh sách Thiết bị CNTT (Quick Config, 360°, QR)" phaseLabel="Phase 5 (T5.1–T5.3)" />}

@@ -289,6 +289,20 @@ paths:
       responses:
         '200': { description: Danh sách nhật ký phân trang }
 
+  /core/departments:
+    get:
+      tags: [Core - Master Data]
+      summary: Danh sách Khoa/Phòng phân trang (hỗ trợ lọc `code`, `name`, `note`, `status`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Khoa/Phòng phân trang }
+    post:
+      tags: [Core - Master Data]
+      summary: Tạo Khoa/Phòng mới (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo thành công }
+
   /core/departments/dropdown:
     get:
       tags: [Core - Master Data]
@@ -296,6 +310,48 @@ paths:
       security: [{ SessionCookieAuth: [] }]
       responses:
         '200': { description: Danh sách Khoa/Phòng }
+
+  /core/departments/{id}:
+    get:
+      tags: [Core - Master Data]
+      summary: Chi tiết Khoa/Phòng (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết Khoa/Phòng }
+    put:
+      tags: [Core - Master Data]
+      summary: Cập nhật Khoa/Phòng (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      tags: [Core - Master Data]
+      summary: Xóa an toàn Khoa/Phòng (`admin`, trả `409` nếu có ràng buộc)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa }
+
+  /core/departments/{id}/toggle:
+    patch:
+      tags: [Core - Master Data]
+      summary: Đổi trạng thái hoạt động/tạm ngưng Khoa/Phòng (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã cập nhật trạng thái }
+
+  /core/users:
+    get:
+      tags: [Core - Master Data]
+      summary: Danh sách Nhân sự bệnh viện phân trang (`dbo.Users`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Nhân sự phân trang }
+    post:
+      tags: [Core - Master Data]
+      summary: Thêm Nhân sự mới (`admin`, tự sinh `Id` có UPDLOCK/HOLDLOCK khi không truyền `id` từ HIS)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Thêm nhân sự thành công }
 
   /core/users/dropdown:
     get:
@@ -305,6 +361,48 @@ paths:
       responses:
         '200': { description: Danh sách Nhân sự }
 
+  /core/users/{id}:
+    get:
+      tags: [Core - Master Data]
+      summary: Chi tiết Nhân sự (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết Nhân sự }
+    put:
+      tags: [Core - Master Data]
+      summary: Cập nhật Nhân sự (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      tags: [Core - Master Data]
+      summary: Xóa an toàn Nhân sự (`admin`, trả `409` nếu đã gắn tài khoản/sửa chữa)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa }
+
+  /core/users/{id}/toggle:
+    patch:
+      tags: [Core - Master Data]
+      summary: Đổi trạng thái Nhân sự (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã cập nhật trạng thái }
+
+  /itam/device-types:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Loại Thiết bị phân trang (hỗ trợ lọc `isPrinter`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Loại thiết bị }
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Tạo Loại Thiết bị mới hỗ trợ cờ `isPrinter` (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo thành công }
+
   /itam/device-types/dropdown:
     get:
       tags: [ITAM - Devices & Hardware]
@@ -312,6 +410,234 @@ paths:
       security: [{ SessionCookieAuth: [] }]
       responses:
         '200': { description: Danh sách Loại thiết bị }
+
+  /itam/device-types/{id}:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Chi tiết Loại Thiết bị (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết Loại thiết bị }
+    put:
+      tags: [ITAM - Devices & Hardware]
+      summary: Cập nhật Loại Thiết bị & cờ `isPrinter` (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      tags: [ITAM - Devices & Hardware]
+      summary: Xóa an toàn Loại Thiết bị (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa }
+
+  /itam/device-types/{id}/toggle:
+    patch:
+      tags: [ITAM - Devices & Hardware]
+      summary: Đổi trạng thái Loại Thiết bị (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã cập nhật trạng thái }
+
+  /itam/hardware-types:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Loại Phần cứng phân trang (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Loại phần cứng }
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Tạo Loại Phần cứng (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo thành công }
+
+  /itam/hardware-types/dropdown:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Dropdown Loại Phần cứng active (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách dropdown }
+
+  /itam/hardware-types/{id}:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Chi tiết Loại Phần cứng (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết Loại phần cứng }
+    put:
+      tags: [ITAM - Devices & Hardware]
+      summary: Cập nhật Loại Phần cứng (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      tags: [ITAM - Devices & Hardware]
+      summary: Xóa an toàn Loại Phần cứng (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa }
+
+  /itam/hardware-types/{id}/toggle:
+    patch:
+      tags: [ITAM - Devices & Hardware]
+      summary: Đổi trạng thái Loại Phần cứng (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã cập nhật trạng thái }
+
+  /itam/hardwares:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Mẫu Phần cứng phân trang (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Mẫu phần cứng }
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Tạo Mẫu Phần cứng (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo thành công }
+
+  /itam/hardwares/dropdown:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Dropdown Mẫu Phần cứng active (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách dropdown }
+
+  /itam/hardwares/{id}:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Chi tiết Mẫu Phần cứng (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết Mẫu phần cứng }
+    put:
+      tags: [ITAM - Devices & Hardware]
+      summary: Cập nhật Mẫu Phần cứng — bắt buộc gửi đủ `hardwareTypeId` (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      tags: [ITAM - Devices & Hardware]
+      summary: Xóa an toàn Mẫu Phần cứng (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa }
+
+  /itam/hardwares/{id}/toggle:
+    patch:
+      tags: [ITAM - Devices & Hardware]
+      summary: Đổi trạng thái Mẫu Phần cứng (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã cập nhật trạng thái }
+
+  /itam/hardware-units:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Cá thể Linh kiện phân trang kèm thiết bị đang gắn & trạng thái bảo hành sạch (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách Cá thể linh kiện }
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Tạo Cá thể Linh kiện — không bắt buộc `serialNumber`, tự sinh `code` <= 60 ký tự (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo thành công }
+
+  /itam/hardware-units/dropdown:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Dropdown Cá thể Linh kiện khả dụng (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách dropdown }
+
+  /itam/hardware-units/{id}:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Chi tiết Cá thể Linh kiện (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết Cá thể linh kiện }
+    put:
+      tags: [ITAM - Devices & Hardware]
+      summary: Cập nhật Cá thể Linh kiện (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      tags: [ITAM - Devices & Hardware]
+      summary: Xóa an toàn Cá thể Linh kiện (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa }
+
+  /itam/hardware-units/{id}/toggle:
+    patch:
+      tags: [ITAM - Devices & Hardware]
+      summary: Đổi trạng thái Cá thể Linh kiện (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã cập nhật trạng thái }
+
+  /itam/device-hardware:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Thiết bị kèm linh kiện đang gắn phân trang (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách thiết bị & linh kiện đang gắn }
+
+  /itam/device-hardware/devices/ungrouped:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Thiết bị chưa gắn linh kiện (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách thiết bị chưa gắn linh kiện }
+
+  /itam/device-hardware/hardware-units/available:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Cá thể Linh kiện khả dụng để gán/chỉnh sửa (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách linh kiện khả dụng }
+
+  /itam/device-hardware/{deviceId}/assigned:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Linh kiện đang gắn trên thiết bị (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách linh kiện đang gắn }
+
+  /itam/device-hardware/{deviceId}:
+    put:
+      tags: [ITAM - Devices & Hardware]
+      summary: Cập nhật gắn/gỡ linh kiện theo thuật toán diff (TVP `tt_IdList`, bảo toàn `attachedDate`, chặn `409` khi đang sửa mở) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật gắn/gỡ thành công }
+        '409': { description: Bị chặn do linh kiện đang sửa mở hoặc đang gắn thiết bị khác }
+
+  /itam/device-hardware/{deviceId}/units/{hardwareUnitId}:
+    delete:
+      tags: [ITAM - Devices & Hardware]
+      summary: Gỡ mềm 1 cá thể linh kiện khỏi thiết bị (lưu `detachedDate`, chặn `409` khi đang sửa mở) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã gỡ mềm linh kiện }
+        '409': { description: Bị chặn do linh kiện đang nằm trong phiếu sửa chữa mở }
 
   /itam/dashboard/summary:
     get:
