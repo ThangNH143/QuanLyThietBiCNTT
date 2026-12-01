@@ -4,6 +4,27 @@
 
 ---
 
+## [3.0.0-phase5] — 2026-12-01 (Hoàn tất Phase 5: Màn hình Thiết bị `/devices` — Quick Config 1 Bước, Clone 1-Click, `rowVersion` 409, Hồ sơ 360° Desktop/Mobile QR, Bulk CSV Import Dry-run & In Tem QR Offline — Chờ duyệt `🔒 GATE 5`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T5.1` → `T5.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `34/34` Backend tests (`node --test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer`) trên Desktop `1440×900` & Mobile QR `390×844` đạt `0` lỗi Console & `0` CDN ngoài Internet; `self-audit.mjs --all` đạt `0` findings trên 267 files; `rowCounts` 24 bảng khớp 100% (`NFR-06`).
+
+### Added
+- `server/src/modules/itam/devices/devices.{validators,service,controller,routes}.js` & `server/tests/itam/devices.test.js` — triển khai trọn bộ REST API `/api/v1/itam/devices/*`: lọc đa chiều (`usageStatus`, `warrantyStatus`, `deptId`, `deviceTypeId`, khoảng ngày mua), Quick Config 1 Bước `POST`/`PUT` (`dbo.sp_Devices_SaveWithQuickConfig`, TVP `dbo.tt_HardwareItem`, chỉ bổ sung không tự gỡ, trả `warnings`, kiểm `rowVersion` → `409 CONCURRENT_MODIFICATION`), `GET /:id/profile-360` (5 nhóm dữ liệu), `PATCH /:id/toggle` (`rowVersion`), `DELETE /:id` (`admin`), `GET /import/template` (8 cột UTF-8 BOM `,`/`;`), `POST /import/preview` (Dry-run ≤ 500 dòng bắt lỗi từng cột) và `POST /import/commit` (1 SQL Transaction + `Idempotency-Key` chống gửi đúp) (`T5.1`).
+- `client/src/features/devices/{api.ts,DevicesPage.tsx,components/DeviceModal.tsx,components/Profile360Modal.tsx}` — màn hình Danh sách Thiết bị `/devices` kèm Modal Quick Config 1 Bước (hỗ trợ thêm nhanh mẫu phần cứng inline, xác nhận luân chuyển Khoa/Phòng, cảnh báo xung đột `409 CONCURRENT_MODIFICATION` kèm nút `[Tải lại dữ liệu mới nhất]`), Nhân bản 1-Click (`Clone`) và Hồ sơ 360° 4 Tabs tự mở qua `/devices?profileId=<id>` trên cả Desktop (`1440×900`) lẫn điện thoại quét QR (`390×844`, tự giữ `?next=` qua `/login`) (`T5.2`).
+- `client/src/features/devices/components/{BulkImportModal.tsx,QrPrintModal.tsx}` — Modal Nhập Hàng loạt CSV Dry-run Preview (tô xanh dòng hợp lệ, tô đỏ & gạch chân từng cột lỗi trước khi Commit có `Idempotency-Key`) và Modal In Tem QR 100% Offline dùng gói `qrcode` nội bộ hỗ trợ 2 khổ in **Tờ A4 3×8 tem** và **Tem nhiệt đơn 50×30mm** (`T5.3`).
+- `docs/acceptance/PHASE-5-REPORT.md` & `docs/acceptance/images/phase-5/01..11-*.png` — hồ sơ nghiệm thu `🔒 GATE 5` kèm bộ 11 ảnh chụp trực quan Desktop/Mobile & đủ 3 vai trò.
+
+### Changed
+- `server/src/modules/itam/index.js` — gắn router `/devices`.
+- `client/src/app/router.tsx` — thay thế placeholder `/devices` bằng `<DevicesPage />` và cập nhật `ROUTE_TITLES`.
+- `server/docs/openapi.yaml` — nâng phiên bản đặc tả lên `3.0.0-phase5` và bổ sung đầy đủ toàn bộ endpoint `/itam/devices/*`.
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.8 → v1.9 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 5 (`T5.1–T5.3`) — Lý do: đồng bộ hiện trạng hệ thống sau Phase 5 — Ảnh hưởng: chuẩn bị mở Phase 6 sau `🔒 GATE 5`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase5]` này.
+
+---
+
 ## [3.0.0-phase4] — 2026-11-28 (Hoàn tất Phase 4: Danh mục Nền `Departments`, `Users`, `DeviceTypes` + `isPrinter` & Cụm 4 Tab Linh kiện `/hardware` — Chờ duyệt `🔒 GATE 4`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T4.1` → `T4.2` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `33/33` Backend tests (`node --test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer`) đạt `0` lỗi Console & `0` CDN ngoài Internet; `self-audit.mjs --all` đạt `0` findings trên 254 files; `rowCounts` 24 bảng khớp 100% (`NFR-06`).

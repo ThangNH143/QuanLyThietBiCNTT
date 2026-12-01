@@ -8,6 +8,7 @@
 import { Router } from 'express';
 import dashboardRoutes from './dashboard/dashboard.routes.js';
 import deviceTypesRoutes from './device-types/deviceTypes.routes.js';
+import devicesRoutes from './devices/devices.routes.js';
 import hardwareTypesRoutes from './hardware-types/hardwareTypes.routes.js';
 import hardwaresRoutes from './hardwares/hardwares.routes.js';
 import hardwareUnitsRoutes from './hardware-units/hardwareUnits.routes.js';
@@ -18,8 +19,9 @@ const itamRouter = Router();
 // Dashboard KPI & Multi-Dimensional Reports (`/api/v1/itam/dashboard/*`)
 itamRouter.use('/dashboard', dashboardRoutes);
 
-// ITAM Master Data & Hardware Hub (`/api/v1/itam/*`)
+// ITAM Master Data, Devices & Hardware Hub (`/api/v1/itam/*`)
 itamRouter.use('/device-types', deviceTypesRoutes);
+itamRouter.use('/devices', devicesRoutes);
 itamRouter.use('/hardware-types', hardwareTypesRoutes);
 itamRouter.use('/hardwares', hardwaresRoutes);
 itamRouter.use('/hardware-units', hardwareUnitsRoutes);

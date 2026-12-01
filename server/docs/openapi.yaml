@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: QuanLyThietBiCNTT v3.0 — BVĐKKV Long Khánh Modular REST API Server
-  version: 3.0.0-phase3
+  version: 3.0.0-phase5
   description: >-
     Đặc tả OpenAPI 3.1 cho Nền tảng REST API Server Đa-WebApp Nội bộ Bệnh viện Đa khoa Khu vực Long Khánh.
     Phân tách rõ `/api/v1/core/*` (Lõi dùng chung đa-WebApp: SSO Auth, Tài khoản, Khoa/Phòng, Nhân sự,
@@ -638,6 +638,96 @@ paths:
       responses:
         '200': { description: Đã gỡ mềm linh kiện }
         '409': { description: Bị chặn do linh kiện đang nằm trong phiếu sửa chữa mở }
+
+  /itam/devices:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Thiết bị phân trang lọc đa chiều (`usageStatus`, `warrantyStatus`, `deptId`, `deviceTypeId`, `startDate`, `endDate`) kèm `rowVersion` (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách thiết bị phân trang }
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Tạo Thiết bị mới kèm Quick Config 1 Bước (`warrantyDate`, `deptId`, `hardwareItems`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Trả về thiết bị kèm `createdUnits`, `rowVersion`, `warnings` }
+
+  /itam/devices/dropdown:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Danh sách Thiết bị cho Select (`?availableForAssign=&includeId=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách thiết bị dropdown }
+
+  /itam/devices/import/template:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Tải file CSV mẫu chuẩn 8 cột UTF-8 BOM (`code,name,deviceTypeCode,purchaseDate,warrantyDate,deptCode,hardwareSpec,note`, hỗ trợ `?delimiter=semicolon`) (`technician`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: File CSV mẫu UTF-8 BOM
+          content:
+            text/csv: {}
+
+  /itam/devices/import/preview:
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Kiểm tra Dry-run file CSV nhập hàng loạt (tối đa 500 dòng), phân tách `validRows` và `errorRows` từng cột (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ totalRows, validCount, errorCount, validRows, errorRows, rows }` }
+
+  /itam/devices/import/commit:
+    post:
+      tags: [ITAM - Devices & Hardware]
+      summary: Nhập hàng loạt thiết bị trong 1 SQL Transaction, bắt buộc Header `Idempotency-Key` chống bấm đúp (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Đã nhập thành công toàn bộ lô thiết bị }
+        '200': { description: Replay an toàn từ cache `Idempotency-Key` }
+        '400': { description: Thiếu `Idempotency-Key` hoặc dữ liệu không hợp lệ }
+
+  /itam/devices/{id}:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Chi tiết Thiết bị kèm trạng thái vận hành & bảo hành (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết thiết bị }
+    put:
+      tags: [ITAM - Devices & Hardware]
+      summary: Cập nhật Thiết bị & bổ sung Quick Config (chỉ thêm không tự gỡ, kiểm `rowVersion` -> `409 CONCURRENT_MODIFICATION`, trả `warnings`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+        '409': { description: Trùng mã hoặc xung đột ghi đè `CONCURRENT_MODIFICATION` }
+    delete:
+      tags: [ITAM - Devices & Hardware]
+      summary: Xóa an toàn Thiết bị chưa có ràng buộc (`admin`, trả `409` nếu đã gắn linh kiện/bàn giao/sửa chữa)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa thiết bị }
+        '409': { description: Đang có ràng buộc dữ liệu }
+
+  /itam/devices/{id}/profile-360:
+    get:
+      tags: [ITAM - Devices & Hardware]
+      summary: Hồ sơ Thiết bị 360° (5 nhóm: `device`, `hardwareUnits`, `assignments`, `repairs`, `printerLogs`) phục vụ Modal 360°, quét QR & Clone (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Hồ sơ 360° đầy đủ 5 nhóm dữ liệu }
+
+  /itam/devices/{id}/toggle:
+    patch:
+      tags: [ITAM - Devices & Hardware]
+      summary: Đổi trạng thái tạm ngưng/kích hoạt Thiết bị có kiểm `rowVersion` (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã đổi trạng thái }
+        '409': { description: Xung đột `CONCURRENT_MODIFICATION` }
 
   /itam/dashboard/summary:
     get:

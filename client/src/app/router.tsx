@@ -27,6 +27,7 @@ import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DepartmentsPage } from '../features/master-data/DepartmentsPage';
 import { DeviceTypesPage } from '../features/master-data/DeviceTypesPage';
 import { HardwarePage } from '../features/hardware/HardwarePage';
+import { DevicesPage } from '../features/devices/DevicesPage';
 import { HOSPITAL_NAVIGATION } from './navigation';
 
 const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -57,6 +58,10 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
   '/hardware': {
     title: 'Cụm Linh kiện & Phần cứng (4 Tabs)',
     subtitle: 'Cá thể linh kiện, Mẫu phần cứng, Loại phần cứng & Gán/Gỡ theo lịch sử diff'
+  },
+  '/devices': {
+    title: 'Quản lý Thiết bị CNTT (Quick Config, 360°, CSV & QR)',
+    subtitle: 'Danh sách tài sản, Cấu hình nhanh 1 bước, Nhân bản 1-Click, Hồ sơ 360° & Tem QR Offline'
   },
   '/admin/accounts': {
     title: 'Quản trị — Tài khoản Đăng nhập SSO',
@@ -258,11 +263,10 @@ export function AppRouter(): React.ReactElement {
           <Route path="/device-types" element={<DeviceTypesPage />} />
           <Route path="/hardware" element={<HardwarePage />} />
 
-          {/* Upcoming Phases 5–7 placeholders */}
-          <Route
-            path="/devices"
-            element={<UpcomingPhasePlaceholder title="Danh sách Thiết bị CNTT (Quick Config, 360°, QR)" phaseLabel="Phase 5 (T5.1–T5.3)" />}
-          />
+          {/* Phase 5 — IT Devices (Quick Config, Clone, Bulk Import CSV, 360° & Offline QR) */}
+          <Route path="/devices" element={<DevicesPage />} />
+
+          {/* Upcoming Phases 6–7 placeholders */}
           <Route
             path="/assignments"
             element={<UpcomingPhasePlaceholder title="Bàn giao, Luân chuyển 1 Bước & Biên bản PDF" phaseLabel="Phase 6 (T6.2)" />}
