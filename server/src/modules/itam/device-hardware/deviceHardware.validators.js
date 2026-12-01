@@ -8,18 +8,18 @@ import { z } from 'zod';
 
 export const deviceIdParamsSchema = z.object({
   deviceId: z.coerce
-    .number({ invalid_type_error: 'Mã thiết bị phải là số nguyên dương.' })
+    .number({ error: 'Mã thiết bị phải là số nguyên dương.' })
     .int('Mã thiết bị phải là số nguyên dương.')
     .positive('Mã thiết bị phải là số nguyên dương.')
 });
 
 export const detachUnitParamsSchema = z.object({
   deviceId: z.coerce
-    .number({ invalid_type_error: 'Mã thiết bị phải là số nguyên dương.' })
+    .number({ error: 'Mã thiết bị phải là số nguyên dương.' })
     .int('Mã thiết bị phải là số nguyên dương.')
     .positive('Mã thiết bị phải là số nguyên dương.'),
   hardwareUnitId: z.coerce
-    .number({ invalid_type_error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
+    .number({ error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
     .int('Mã cá thể linh kiện phải là số nguyên dương.')
     .positive('Mã cá thể linh kiện phải là số nguyên dương.')
 });
@@ -50,7 +50,7 @@ export const updateAssignedHardwareSchema = z.object({
   hardwareUnitIds: z
     .array(
       z.coerce
-        .number({ invalid_type_error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
+        .number({ error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
         .int('Mã cá thể linh kiện phải là số nguyên dương.')
         .positive('Mã cá thể linh kiện phải là số nguyên dương.')
     )

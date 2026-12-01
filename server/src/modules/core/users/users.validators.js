@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 export const userIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã nhân sự phải là số nguyên dương.' })
+    .number({ error: 'Mã nhân sự phải là số nguyên dương.' })
     .int('Mã nhân sự phải là số nguyên dương.')
     .positive('Mã nhân sự phải là số nguyên dương.')
 });
@@ -50,12 +50,12 @@ export const createUserSchema = z.object({
     .optional()
     .transform((v) => (typeof v === 'number' && Number.isInteger(v) ? v : null)),
   code: z
-    .string({ required_error: 'Mã nhân sự không được để trống.' })
+    .string({ error: 'Mã nhân sự không được để trống.' })
     .trim()
     .min(1, 'Mã nhân sự không được để trống.')
     .max(10, 'Mã nhân sự tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Họ tên nhân sự không được để trống.' })
+    .string({ error: 'Họ tên nhân sự không được để trống.' })
     .trim()
     .min(1, 'Họ tên nhân sự không được để trống.')
     .max(50, 'Họ tên nhân sự tối đa 50 ký tự.'),
@@ -67,17 +67,17 @@ export const createUserSchema = z.object({
 
 export const updateUserSchema = z.object({
   code: z
-    .string({ required_error: 'Mã nhân sự không được để trống.' })
+    .string({ error: 'Mã nhân sự không được để trống.' })
     .trim()
     .min(1, 'Mã nhân sự không được để trống.')
     .max(10, 'Mã nhân sự tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Họ tên nhân sự không được để trống.' })
+    .string({ error: 'Họ tên nhân sự không được để trống.' })
     .trim()
     .min(1, 'Họ tên nhân sự không được để trống.')
     .max(50, 'Họ tên nhân sự tối đa 50 ký tự.'),
   deptId: z.coerce
-    .number({ required_error: 'Vui lòng chọn Khoa/Phòng.' })
+    .number({ error: 'Vui lòng chọn Khoa/Phòng.' })
     .int('Khoa/Phòng không hợp lệ.')
     .positive('Khoa/Phòng không hợp lệ.')
 });

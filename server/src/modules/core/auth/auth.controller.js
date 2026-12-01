@@ -84,7 +84,21 @@ export async function getMe(req, res) {
   }
 
   if (req.session) {
-    req.session.user = freshAccount;
+    const prev = req.session.user;
+    const changed =
+      !prev ||
+      prev.id !== freshAccount.id ||
+      prev.username !== freshAccount.username ||
+      prev.fullName !== freshAccount.fullName ||
+      prev.role !== freshAccount.role ||
+      prev.userId !== freshAccount.userId ||
+      prev.deptName !== freshAccount.deptName ||
+      Boolean(prev.isLocked) !== Boolean(freshAccount.isLocked) ||
+      Boolean(prev.mustChangePassword) !== Boolean(freshAccount.mustChangePassword);
+
+    if (changed) {
+      req.session.user = freshAccount;
+    }
   }
 
   const csrfToken = req.session ? ensureCsrfToken(req) : null;

@@ -4,6 +4,35 @@
 
 ---
 
+## [3.0.0-phase8] — 2026-12-01 (Hoàn tất Phase 8: Kiểm thử Tải 200 CCU, Audit Bảo mật OWASP & OpenAPI 3.1, Soạn & Diễn tập Runbook Cutover — Dừng tại `🔒 GATE 8` chờ duyệt Go-Live Production)
+
+> **Trạng thái:** hoàn tất trọn bộ `T8.1` → `T8.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; Load Test 50 → 100 → 200 CCU trên 18 endpoint `/api/v1/*` đạt `p95 = 346.21 ms < 500 ms`, `387.6 RPS`, `0` lỗi 4xx/5xx, `CPU Node = 16.70% < 60%`, `0` truy vấn `> 1 giây`, tải lạnh React SPA Offline LAN `p95 = 46.35 ms < 300 ms` (tải ấm `3.76 ms < 20 ms`); `npm audit` = **`0 vulnerabilities`** (`0` critical/high/moderate/low); `53/53` Backend tests (gồm `5/5` OWASP & OpenAPI parity `121/121` route), `11/11` Client Vitest `v4.1.12`, `tsc --noEmit`, `vite build`, và SQL `ROLLBACK` regression tests đạt `PASS`; `self-audit.mjs --all` = **`0 findings`**; diễn tập Cutover & Rollback khẩn cấp về tag `pre-v3.0` đạt `2.14 giây` (`< 180 giây`), EJS cũ trả `200` (`NFR-08`) và `24/24` bảng khớp `rowCounts` (`NFR-06`, `MISMATCH=false`).
+
+### Added
+- `scripts/loadtest/{full-suite.js,server-worker.js}` — bộ kiểm thử tải 50 → 100 → 200 CCU cô lập tiến trình Express API Server để đo chính xác CPU/RAM Node, bao phủ 18 endpoint đọc/lọc/báo cáo `/api/v1/*` (20 phiên `bv_lk.sid` thật trên `dbo.Sessions`), đo tải gói React SPA Offline LAN (Cold & Warm) và kiểm tra slow query SQL (`T8.1`).
+- `server/tests/securityAudit.test.js` — bộ kiểm thử bảo mật tự động (`5/5 PASS`) rà soát OWASP Top 10: RBAC `117/117` route phi-công-khai, đối chiếu `121/121` endpoint với `server/docs/openapi.yaml`, `0` Dynamic SQL & `0` nội suy SQL, live HTTP audit (Helmet CSP, `bv_lk.sid` HttpOnly/SameSite, CSRF `403`, CORS `403`, ẩn stack `500`, CSV Formula Injection), và xác minh quyền tối thiểu `qltb_app` trực tiếp trên SQL Server (`T8.2`).
+- `docs/RUNBOOK-GO-LIVE.md` (`v1.1`) — tài liệu vận hành Cutover Production theo **NSSM (Windows Service)** chi tiết từng bước và câu lệnh (Backup + `RESTORE VERIFYONLY`, kiểm tra 22 biến `.env`, `migrate.js --prod --backup-confirmed`, `seed-admin.js`, build `client/dist`, cài đặt/cập nhật dịch vụ NSSM với Graceful Shutdown 15s & xoay vòng log 10 MB + IIS `web.config`, Smoke Test 7 mục, Rollback khẩn cấp về `pre-v3.0` trong `< 3 phút`, và lộ trình hậu Go-Live sau ≥ 2 tuần) (`T8.3`).
+- `docs/acceptance/PHASE-8-REPORT.md` — báo cáo nghiệm thu tổng kết `🔒 GATE 8` chờ Chủ dự án ký duyệt Go-Live Production.
+
+### Performance
+- `db/sql/procedures/03_sp_devices_units.sql` — tối ưu `sp_Devices_GetPaged` (đọc 1 lần vào `#MatchedDevices` + phân trang `OFFSET/FETCH` trước `OUTER APPLY STRING_AGG`: `56.86 ms → 11.89 ms`, nhanh hơn 4,8×) và `sp_HardwareUnits_GetAll` (phân trang `PageUnits` trước khi join & kiểm tra `isUnderRepair`: `36.02 ms → 12.60 ms`, nhanh hơn 2,9×) (`T8.1`).
+- `db/sql/procedures/06_sp_auth_audit_dash.sql` — tối ưu `sp_Dashboard_GetSummary` (materialized `#DashDevices` 1 lần thay vì quét `vw_DeviceCurrentStatus` 3 lần) và `sp_Reports_DeviceUsage` (materialized `#FilteredDevices` + `LEFT JOIN HwAgg` set-based: `51.74 ms → 30.36 ms`, nhanh hơn 1,7×) (`T8.1`).
+- `server/src/modules/core/auth/auth.controller.js` — chỉ cập nhật lại `req.session.user` trên `GET /api/v1/core/auth/me` khi thuộc tính tài khoản thật sự thay đổi, loại bỏ ghi đè `MERGE dbo.Sessions` không cần thiết khi nhiều người dùng truy cập đồng thời (`T8.1`).
+
+### Security
+- `package-lock.json`, `server/package.json`, `client/package.json` — vá sạch 20/20 lỗ hổng `npm audit` xuống `0 vulnerabilities` (cập nhật non-breaking cho `proxy-addr`, `path-to-regexp`, `form-data`, `axios`, `body-parser`, `@xmldom/xmldom`, `minimatch`, `brace-expansion`, `jws`; nâng `vitest` lên `^4.1.12` vá `tinypool` critical và nâng `zod` lên `^4.6.7` vá `GHSA-mrhx-c7xc-m3w5` high) (`T8.2`).
+- `server/src/modules/{core,itam}/*/*.validators.js` (14 files) — cập nhật tùy chọn `{ required_error / invalid_type_error }` sang `{ error }` tương thích Zod v4 để bảo toàn 100% thông báo lỗi validation tiếng Việt (`T8.2`).
+
+### Changed
+- `server/docs/openapi.yaml` — hoàn thiện phiên bản phát hành `3.0.0` (bổ sung `/core/healthz` & mã lỗi `503`), đạt 100% khớp 1-1 toàn bộ `121/121` endpoint thực tế (`T8.2`).
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/RUNBOOK-GO-LIVE.md` v1.0 → v1.1 — mục 0, 2, 5, 6, 7, 8: chuyển quy trình vận hành dịch vụ Production sang **NSSM (Windows Service)** thay cho PM2 (gồm cài mới/cập nhật `AppParameters "server\src\server.js"`, Graceful Shutdown 15s `AppStopMethodConsole 15000`, xoay vòng log 10 MB và Rollback `< 3 phút` về `index.js`) — Lý do: khớp chuẩn vận hành Windows Service theo yêu cầu Chủ dự án — Ảnh hưởng: triển khai Production sau `🔒 GATE 8`.
+- `docs/AS-IS-BASELINE.md` v1.11 → v1.12 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 8 (`T8.1–T8.3`) — Lý do: đồng bộ hiện trạng hệ thống — Ảnh hưởng: đóng `🔒 GATE 8`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase8]` này.
+
+---
+
 ## [3.0.0-phase7] — 2026-12-01 (Hoàn tất Phase 7: Module Máy in, Kho Vật tư Mực, Phiếu nhập kho & Báo cáo Tab 4 Dashboard — Chờ duyệt `🔒 GATE 7`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T7.1` → `T7.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `migrate.js` chạy 2 lần idempotent (`SchemaVersions = 8`, `V008` nạp 10 vật tư chuẩn `stockQuantity = 0`); SQL test `08_printer_ink.test.sql` đạt `4/4` khối `ROLLBACK PASS`; `48/48` Backend tests tuần tự (`npm --workspace=server test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer`) trên Desktop `1440×900` đạt `0` lỗi Console & `0` CDN ngoài Internet kèm đủ **10 ảnh minh chứng** (`docs/acceptance/images/phase-7/01..10-*.png`); `self-audit.mjs --all` đạt `0` findings trên `311` files; `rowCounts` 24 bảng khớp 100% (`NFR-06`, `MISMATCH=false`).

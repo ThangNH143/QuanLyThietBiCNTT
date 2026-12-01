@@ -67,7 +67,7 @@ const optionalPositiveInt = z.preprocess(
     return Number.isInteger(num) ? num : '__INVALID_INT__';
   },
   z
-    .number({ invalid_type_error: 'Giá trị ID phải là số nguyên dương.' })
+    .number({ error: 'Giá trị ID phải là số nguyên dương.' })
     .int('Giá trị ID phải là số nguyên dương.')
     .positive('Giá trị ID phải là số nguyên dương.')
     .nullable()
@@ -91,7 +91,7 @@ const optionalNonNegativeInt = z.preprocess(
     return '__INVALID_INT__';
   },
   z
-    .number({ invalid_type_error: 'Giá trị phải là số nguyên >= 0.' })
+    .number({ error: 'Giá trị phải là số nguyên >= 0.' })
     .int('Giá trị phải là số nguyên >= 0.')
     .min(0, 'Giá trị phải là số nguyên >= 0.')
     .nullable()
@@ -140,11 +140,11 @@ const optionalShortString = (maxLen, label) =>
 
 const supplyQtyItemSchema = z.object({
   supplyId: z.coerce
-    .number({ required_error: 'Vui lòng chọn vật tư.' })
+    .number({ error: 'Vui lòng chọn vật tư.' })
     .int('Mã vật tư phải là số nguyên dương.')
     .positive('Mã vật tư phải là số nguyên dương.'),
   quantity: z.coerce
-    .number({ required_error: 'Số lượng là bắt buộc.' })
+    .number({ error: 'Số lượng là bắt buộc.' })
     .int('Số lượng phải là số nguyên dương.')
     .positive('Số lượng phải lớn hơn 0.')
     .max(10000, 'Số lượng tối đa 10.000 mỗi dòng.'),
@@ -153,14 +153,14 @@ const supplyQtyItemSchema = z.object({
 
 export const idParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã bản ghi phải là số nguyên dương.' })
+    .number({ error: 'Mã bản ghi phải là số nguyên dương.' })
     .int('Mã bản ghi phải là số nguyên dương.')
     .positive('Mã bản ghi phải là số nguyên dương.')
 });
 
 export const deviceIdParamsSchema = z.object({
   deviceId: z.coerce
-    .number({ invalid_type_error: 'Mã thiết bị máy in phải là số nguyên dương.' })
+    .number({ error: 'Mã thiết bị máy in phải là số nguyên dương.' })
     .int('Mã thiết bị máy in phải là số nguyên dương.')
     .positive('Mã thiết bị máy in phải là số nguyên dương.')
 });
@@ -219,13 +219,13 @@ export const dropdownSuppliesQuerySchema = z.object({
 
 export const createSupplySchema = z.object({
   code: z
-    .string({ required_error: 'Mã vật tư là bắt buộc.' })
+    .string({ error: 'Mã vật tư là bắt buộc.' })
     .trim()
     .min(1, 'Mã vật tư không được để trống.')
     .max(30, 'Mã vật tư tối đa 30 ký tự.')
     .transform((v) => v.toUpperCase()),
   name: z
-    .string({ required_error: 'Tên vật tư là bắt buộc.' })
+    .string({ error: 'Tên vật tư là bắt buộc.' })
     .trim()
     .min(1, 'Tên vật tư không được để trống.')
     .max(200, 'Tên vật tư tối đa 200 ký tự.'),
@@ -260,7 +260,7 @@ export const listReceiptsQuerySchema = z.object({
 export const createReceiptSchema = z
   .object({
     receiptCode: z
-      .string({ required_error: 'Mã phiếu nhập kho là bắt buộc.' })
+      .string({ error: 'Mã phiếu nhập kho là bắt buộc.' })
       .trim()
       .min(1, 'Mã phiếu nhập kho không được để trống.')
       .max(50, 'Mã phiếu nhập kho tối đa 50 ký tự.')
@@ -290,7 +290,7 @@ export const createReceiptSchema = z
 
 export const cancelWithReasonSchema = z.object({
   reason: z
-    .string({ required_error: 'Lý do hủy là bắt buộc.' })
+    .string({ error: 'Lý do hủy là bắt buộc.' })
     .trim()
     .min(3, 'Vui lòng nhập lý do hủy rõ ràng (tối thiểu 3 ký tự).')
     .max(300, 'Lý do hủy tối đa 300 ký tự.')
@@ -325,7 +325,7 @@ export const listLogsQuerySchema = z.object({
 export const createServiceLogSchema = z
   .object({
     deviceId: z.coerce
-      .number({ required_error: 'Vui lòng chọn máy in.' })
+      .number({ error: 'Vui lòng chọn máy in.' })
       .int('Mã máy in không hợp lệ.')
       .positive('Mã máy in không hợp lệ.'),
     deptId: optionalPositiveInt,

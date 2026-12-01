@@ -15,7 +15,7 @@ export const updateSettingsSchema = z.object({
     .array(
       z.object({
         key: z
-          .string({ required_error: 'Mã khóa cấu hình không được để trống.' })
+          .string({ error: 'Mã khóa cấu hình không được để trống.' })
           .trim()
           .min(1, 'Mã khóa cấu hình không được để trống.')
           .max(100, 'Mã khóa cấu hình tối đa 100 ký tự.'),

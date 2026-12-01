@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 export const departmentIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã khoa/phòng phải là số nguyên dương.' })
+    .number({ error: 'Mã khoa/phòng phải là số nguyên dương.' })
     .int('Mã khoa/phòng phải là số nguyên dương.')
     .positive('Mã khoa/phòng phải là số nguyên dương.')
 });
@@ -39,12 +39,12 @@ export const listDepartmentsQuerySchema = z.object({
 
 export const createDepartmentSchema = z.object({
   code: z
-    .string({ required_error: 'Mã khoa/phòng không được để trống.' })
+    .string({ error: 'Mã khoa/phòng không được để trống.' })
     .trim()
     .min(1, 'Mã khoa/phòng không được để trống.')
     .max(10, 'Mã khoa/phòng tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Tên khoa/phòng không được để trống.' })
+    .string({ error: 'Tên khoa/phòng không được để trống.' })
     .trim()
     .min(1, 'Tên khoa/phòng không được để trống.')
     .max(200, 'Tên khoa/phòng tối đa 200 ký tự.'),

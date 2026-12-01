@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 export const deviceTypeIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã loại thiết bị phải là số nguyên dương.' })
+    .number({ error: 'Mã loại thiết bị phải là số nguyên dương.' })
     .int('Mã loại thiết bị phải là số nguyên dương.')
     .positive('Mã loại thiết bị phải là số nguyên dương.')
 });
@@ -46,12 +46,12 @@ export const listDeviceTypesQuerySchema = z.object({
 
 export const createDeviceTypeSchema = z.object({
   code: z
-    .string({ required_error: 'Mã loại thiết bị không được để trống.' })
+    .string({ error: 'Mã loại thiết bị không được để trống.' })
     .trim()
     .min(1, 'Mã loại thiết bị không được để trống.')
     .max(10, 'Mã loại thiết bị tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Tên loại thiết bị không được để trống.' })
+    .string({ error: 'Tên loại thiết bị không được để trống.' })
     .trim()
     .min(1, 'Tên loại thiết bị không được để trống.')
     .max(200, 'Tên loại thiết bị tối đa 200 ký tự.'),
@@ -69,12 +69,12 @@ export const createDeviceTypeSchema = z.object({
 
 export const updateDeviceTypeSchema = z.object({
   code: z
-    .string({ required_error: 'Mã loại thiết bị không được để trống.' })
+    .string({ error: 'Mã loại thiết bị không được để trống.' })
     .trim()
     .min(1, 'Mã loại thiết bị không được để trống.')
     .max(10, 'Mã loại thiết bị tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Tên loại thiết bị không được để trống.' })
+    .string({ error: 'Tên loại thiết bị không được để trống.' })
     .trim()
     .min(1, 'Tên loại thiết bị không được để trống.')
     .max(200, 'Tên loại thiết bị tối đa 200 ký tự.'),

@@ -12,7 +12,7 @@ const roleEnum = z.enum(['admin', 'technician', 'viewer'], {
 
 export const accountIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã tài khoản phải là số nguyên dương.' })
+    .number({ error: 'Mã tài khoản phải là số nguyên dương.' })
     .int('Mã tài khoản phải là số nguyên dương.')
     .positive('Mã tài khoản phải là số nguyên dương.')
 });
@@ -34,7 +34,7 @@ export const listAccountsQuerySchema = z.object({
 
 export const createAccountSchema = z.object({
   username: z
-    .string({ required_error: 'Tên đăng nhập không được để trống.' })
+    .string({ error: 'Tên đăng nhập không được để trống.' })
     .trim()
     .min(3, 'Tên đăng nhập phải có ít nhất 3 ký tự.')
     .max(50, 'Tên đăng nhập tối đa 50 ký tự.')
@@ -43,7 +43,7 @@ export const createAccountSchema = z.object({
       'Tên đăng nhập chỉ được chứa chữ cái, chữ số và ký tự ., _, -.'
     ),
   fullName: z
-    .string({ required_error: 'Họ và tên không được để trống.' })
+    .string({ error: 'Họ và tên không được để trống.' })
     .trim()
     .min(2, 'Họ và tên phải có ít nhất 2 ký tự.')
     .max(150, 'Họ và tên tối đa 150 ký tự.'),
@@ -60,7 +60,7 @@ export const createAccountSchema = z.object({
 
 export const updateAccountSchema = z.object({
   fullName: z
-    .string({ required_error: 'Họ và tên không được để trống.' })
+    .string({ error: 'Họ và tên không được để trống.' })
     .trim()
     .min(2, 'Họ và tên phải có ít nhất 2 ký tự.')
     .max(150, 'Họ và tên tối đa 150 ký tự.'),

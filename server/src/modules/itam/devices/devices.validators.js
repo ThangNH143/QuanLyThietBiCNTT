@@ -78,7 +78,7 @@ const optionalDateSchema = z
 
 const requiredDateSchema = z
   .union([
-    z.string({ required_error: 'Ngày mua là bắt buộc.' }).trim().min(1, 'Ngày mua là bắt buộc.'),
+    z.string({ error: 'Ngày mua là bắt buộc.' }).trim().min(1, 'Ngày mua là bắt buộc.'),
     z.date()
   ])
   .transform((val) => {
@@ -93,7 +93,7 @@ const requiredDateSchema = z
 
 export const deviceIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã thiết bị phải là số nguyên dương.' })
+    .number({ error: 'Mã thiết bị phải là số nguyên dương.' })
     .int('Mã thiết bị phải là số nguyên dương.')
     .positive('Mã thiết bị phải là số nguyên dương.')
 });
@@ -147,11 +147,11 @@ export const listDevicesQuerySchema = z.object({
 
 export const quickConfigHardwareItemSchema = z.object({
   hardwareId: z.coerce
-    .number({ required_error: 'Vui lòng chọn mẫu linh kiện.' })
+    .number({ error: 'Vui lòng chọn mẫu linh kiện.' })
     .int('Mẫu linh kiện không hợp lệ.')
     .positive('Mẫu linh kiện không hợp lệ.'),
   qty: z.coerce
-    .number({ required_error: 'Số lượng linh kiện là bắt buộc.' })
+    .number({ error: 'Số lượng linh kiện là bắt buộc.' })
     .int('Số lượng linh kiện phải là số nguyên.')
     .min(1, 'Số lượng linh kiện tối thiểu là 1.')
     .max(20, 'Số lượng mỗi mẫu linh kiện tối đa là 20.')
@@ -159,17 +159,17 @@ export const quickConfigHardwareItemSchema = z.object({
 
 const baseDeviceQuickConfigObjectSchema = z.object({
   code: z
-    .string({ required_error: 'Mã thiết bị không được để trống.' })
+    .string({ error: 'Mã thiết bị không được để trống.' })
     .trim()
     .min(1, 'Mã thiết bị không được để trống.')
     .max(50, 'Mã thiết bị tối đa 50 ký tự.'),
   name: z
-    .string({ required_error: 'Tên thiết bị không được để trống.' })
+    .string({ error: 'Tên thiết bị không được để trống.' })
     .trim()
     .min(1, 'Tên thiết bị không được để trống.')
     .max(200, 'Tên thiết bị tối đa 200 ký tự.'),
   deviceTypeId: z.coerce
-    .number({ required_error: 'Vui lòng chọn loại thiết bị.' })
+    .number({ error: 'Vui lòng chọn loại thiết bị.' })
     .int('Loại thiết bị không hợp lệ.')
     .positive('Loại thiết bị không hợp lệ.'),
   purchaseDate: requiredDateSchema,
@@ -235,19 +235,19 @@ export const importTemplateQuerySchema = z.object({
 
 export const importPreviewBodySchema = z.object({
   csvText: z
-    .string({ required_error: 'Nội dung file CSV không được để trống.' })
+    .string({ error: 'Nội dung file CSV không được để trống.' })
     .min(1, 'Nội dung file CSV không được để trống.')
     .max(2_000_000, 'Dung lượng nội dung CSV vượt quá giới hạn cho phép.')
 });
 
 export const importCommitRowSchema = z.object({
   code: z
-    .string({ required_error: 'Mã thiết bị là bắt buộc.' })
+    .string({ error: 'Mã thiết bị là bắt buộc.' })
     .trim()
     .min(1, 'Mã thiết bị không được để trống.')
     .max(50, 'Mã thiết bị tối đa 50 ký tự.'),
   name: z
-    .string({ required_error: 'Tên thiết bị là bắt buộc.' })
+    .string({ error: 'Tên thiết bị là bắt buộc.' })
     .trim()
     .min(1, 'Tên thiết bị không được để trống.')
     .max(200, 'Tên thiết bị tối đa 200 ký tự.'),
@@ -283,7 +283,7 @@ export const importCommitRowSchema = z.object({
 export const importCommitBodySchema = z.object({
   rows: z
     .array(importCommitRowSchema, {
-      required_error: 'Danh sách dòng nhập không được để trống.'
+      error: 'Danh sách dòng nhập không được để trống.'
     })
     .min(1, 'Vui lòng truyền ít nhất 1 dòng hợp lệ để nhập.')
     .max(500, 'Tối đa 500 dòng thiết bị mỗi lần nhập hàng loạt.')

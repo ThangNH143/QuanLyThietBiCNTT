@@ -80,7 +80,7 @@ const optionalDateSchema = z
 
 const requiredStartDateSchema = z
   .union([
-    z.string({ required_error: 'Ngày bàn giao là bắt buộc.' }).trim().min(1, 'Ngày bàn giao là bắt buộc.'),
+    z.string({ error: 'Ngày bàn giao là bắt buộc.' }).trim().min(1, 'Ngày bàn giao là bắt buộc.'),
     z.date()
   ])
   .transform((val) => {
@@ -108,7 +108,7 @@ const optionalNoteSchema = z
 
 export const assignmentIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã bản ghi bàn giao phải là số nguyên dương.' })
+    .number({ error: 'Mã bản ghi bàn giao phải là số nguyên dương.' })
     .int('Mã bản ghi bàn giao phải là số nguyên dương.')
     .positive('Mã bản ghi bàn giao phải là số nguyên dương.')
 });
@@ -131,11 +131,11 @@ export const listAssignmentsQuerySchema = z.object({
 
 export const createAssignmentSchema = z.object({
   deviceId: z.coerce
-    .number({ required_error: 'Vui lòng chọn thiết bị cần bàn giao.' })
+    .number({ error: 'Vui lòng chọn thiết bị cần bàn giao.' })
     .int('Mã thiết bị không hợp lệ.')
     .positive('Mã thiết bị không hợp lệ.'),
   deptId: z.coerce
-    .number({ required_error: 'Vui lòng chọn Khoa/Phòng tiếp nhận.' })
+    .number({ error: 'Vui lòng chọn Khoa/Phòng tiếp nhận.' })
     .int('Khoa/Phòng không hợp lệ.')
     .positive('Khoa/Phòng không hợp lệ.'),
   startDate: requiredStartDateSchema,
@@ -145,7 +145,7 @@ export const createAssignmentSchema = z.object({
 export const updateAssignmentSchema = z
   .object({
     deptId: z.coerce
-      .number({ required_error: 'Vui lòng chọn Khoa/Phòng.' })
+      .number({ error: 'Vui lòng chọn Khoa/Phòng.' })
       .int('Khoa/Phòng không hợp lệ.')
       .positive('Khoa/Phòng không hợp lệ.'),
     startDate: requiredStartDateSchema,
@@ -178,7 +178,7 @@ export const revokeAssignmentSchema = z
 
 export const transferAssignmentSchema = z.object({
   newDeptId: z.coerce
-    .number({ required_error: 'Vui lòng chọn Khoa/Phòng nhận luân chuyển.' })
+    .number({ error: 'Vui lòng chọn Khoa/Phòng nhận luân chuyển.' })
     .int('Khoa/Phòng nhận mới không hợp lệ.')
     .positive('Khoa/Phòng nhận mới không hợp lệ.'),
   transferDate: optionalDateSchema,

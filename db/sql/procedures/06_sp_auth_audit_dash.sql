@@ -929,6 +929,21 @@ BEGIN
           AND PSL.serviceDate < @vNextMonthStart
     );
 
+    -- Materialize device status snapshot ONCE so Recordsets 1, 2, and 4 avoid scanning vw_DeviceCurrentStatus 3 times
+    SELECT
+        V.id,
+        V.code,
+        V.name,
+        V.deviceTypeId,
+        V.isPrinter,
+        V.isInactive,
+        V.usageStatus,
+        V.warrantyStatus,
+        V.currentDeptId,
+        V.currentDeptName
+    INTO #DashDevices
+    FROM dbo.vw_DeviceCurrentStatus V;
+
     -- Recordset 1 (kpi): 5 top KPI cards + inactiveDevices + monthlyRefills
     -- Decision 19: totalDevices = in_use + in_stock + under_repair (excludes inactive); totalDevices + inactiveDevices = total dbo.Devices
     SELECT
@@ -941,7 +956,7 @@ BEGIN
         @vMonthlyRefills AS monthlyRefills,
         ISNULL(SUM(CASE WHEN V.isInactive = 0 AND V.warrantyStatus = 'expiring' THEN 1 ELSE 0 END), 0) AS expiringWarranties,
         ISNULL(SUM(CASE WHEN V.isInactive = 0 AND V.warrantyStatus = 'expired' THEN 1 ELSE 0 END), 0) AS expiredWarranties
-    FROM dbo.vw_DeviceCurrentStatus V;
+    FROM #DashDevices V;
 
     -- Recordset 2 (devicesByType): Device counts by DeviceType
     SELECT
@@ -955,7 +970,7 @@ BEGIN
         COUNT(CASE WHEN V.usageStatus = 'under_repair' THEN 1 END) AS underRepairCount,
         COUNT(CASE WHEN V.usageStatus = 'inactive' THEN 1 END) AS inactiveCount
     FROM dbo.DeviceTypes DT
-    LEFT JOIN dbo.vw_DeviceCurrentStatus V ON V.deviceTypeId = DT.id
+    LEFT JOIN #DashDevices V ON V.deviceTypeId = DT.id
     WHERE DT.isInactive = 0
     GROUP BY DT.id, DT.code, DT.name, DT.isPrinter
     ORDER BY totalActive DESC, DT.name ASC;
@@ -1020,7 +1035,7 @@ BEGIN
             WHEN PP.refillCountSinceNewDrum >= @vDrumWarnRefills THEN 'check_drum'
             ELSE 'ok'
         END AS warningType
-    FROM dbo.vw_DeviceCurrentStatus V
+    FROM #DashDevices V
     JOIN dbo.PrinterProfiles PP ON PP.deviceId = V.id
     WHERE V.isInactive = 0
       AND V.isPrinter = 1
@@ -1052,41 +1067,8 @@ BEGIN
     IF @vUsageStatus = 'all' SET @vUsageStatus = NULL;
     DECLARE @vMaxRows INT = CASE WHEN @pMaxRows IS NULL OR @pMaxRows < 1 THEN 5000 ELSE @pMaxRows END;
 
-    -- Recordset 1 (summaryByDeptAndType): Department x DeviceType Matrix (including unassigned 'Chưa bàn giao (Kho)')
+    -- Materialize filtered devices ONCE so matrix, detailed list, and total count reuse the same snapshot
     SELECT
-        ISNULL(V.currentDeptId, 0) AS deptId,
-        ISNULL(V.currentDeptCode, 'KHO') AS deptCode,
-        ISNULL(V.currentDeptName, N'Chưa bàn giao (Kho)') AS deptName,
-        V.deviceTypeId,
-        V.deviceTypeCode,
-        V.deviceTypeName,
-        V.isPrinter,
-        COUNT(1) AS totalCount,
-        SUM(CASE WHEN V.usageStatus = 'in_use' THEN 1 ELSE 0 END) AS inUseCount,
-        SUM(CASE WHEN V.usageStatus = 'in_stock' THEN 1 ELSE 0 END) AS inStockCount,
-        SUM(CASE WHEN V.usageStatus = 'under_repair' THEN 1 ELSE 0 END) AS underRepairCount,
-        SUM(CASE WHEN V.usageStatus = 'inactive' THEN 1 ELSE 0 END) AS inactiveCount
-    FROM dbo.vw_DeviceCurrentStatus V
-    WHERE (@pDeptId IS NULL OR V.currentDeptId = @pDeptId)
-      AND (@pDeviceTypeId IS NULL OR V.deviceTypeId = @pDeviceTypeId)
-      AND (@vUsageStatus IS NULL OR V.usageStatus = @vUsageStatus)
-      AND (@pStartDate IS NULL OR V.purchaseDate >= CAST(@pStartDate AS DATETIME))
-      AND (@pEndDate IS NULL OR V.purchaseDate < DATEADD(DAY, 1, CAST(@pEndDate AS DATETIME)))
-    GROUP BY
-        ISNULL(V.currentDeptId, 0),
-        ISNULL(V.currentDeptCode, 'KHO'),
-        ISNULL(V.currentDeptName, N'Chưa bàn giao (Kho)'),
-        V.deviceTypeId,
-        V.deviceTypeCode,
-        V.deviceTypeName,
-        V.isPrinter
-    ORDER BY
-        CASE WHEN ISNULL(V.currentDeptId, 0) = 0 THEN 1 ELSE 0 END ASC,
-        ISNULL(V.currentDeptName, N'Chưa bàn giao (Kho)') ASC,
-        V.deviceTypeName ASC;
-
-    -- Recordset 2 (items): Detailed device rows (capped at @vMaxRows = 5000)
-    SELECT TOP (@vMaxRows)
         V.id,
         V.code,
         V.name,
@@ -1094,52 +1076,98 @@ BEGIN
         V.deviceTypeCode,
         V.deviceTypeName,
         V.isPrinter,
-        ISNULL(V.currentDeptId, 0) AS deptId,
-        ISNULL(V.currentDeptCode, 'KHO') AS deptCode,
-        ISNULL(V.currentDeptName, N'Chưa bàn giao (Kho)') AS deptName,
-        V.currentAssignmentStartDate AS assignedDate,
+        V.currentDeptId,
+        V.currentDeptCode,
+        V.currentDeptName,
+        V.currentAssignmentStartDate,
         V.purchaseDate,
         V.warrantyDate,
         V.warrantyStatus,
         V.usageStatus,
         V.isUnderRepair,
         V.isInactive,
-        V.note,
-        ISNULL(HW.hardwareSummary, N'') AS hardwareSummary
+        V.note
+    INTO #FilteredDevices
     FROM dbo.vw_DeviceCurrentStatus V
-    OUTER APPLY (
+    WHERE (@pDeptId IS NULL OR V.currentDeptId = @pDeptId)
+      AND (@pDeviceTypeId IS NULL OR V.deviceTypeId = @pDeviceTypeId)
+      AND (@vUsageStatus IS NULL OR V.usageStatus = @vUsageStatus)
+      AND (@pStartDate IS NULL OR V.purchaseDate >= CAST(@pStartDate AS DATETIME))
+      AND (@pEndDate IS NULL OR V.purchaseDate < DATEADD(DAY, 1, CAST(@pEndDate AS DATETIME)));
+
+    -- Recordset 1 (summaryByDeptAndType): Department x DeviceType Matrix (including unassigned 'Chưa bàn giao (Kho)')
+    SELECT
+        ISNULL(F.currentDeptId, 0) AS deptId,
+        ISNULL(F.currentDeptCode, 'KHO') AS deptCode,
+        ISNULL(F.currentDeptName, N'Chưa bàn giao (Kho)') AS deptName,
+        F.deviceTypeId,
+        F.deviceTypeCode,
+        F.deviceTypeName,
+        F.isPrinter,
+        COUNT(1) AS totalCount,
+        SUM(CASE WHEN F.usageStatus = 'in_use' THEN 1 ELSE 0 END) AS inUseCount,
+        SUM(CASE WHEN F.usageStatus = 'in_stock' THEN 1 ELSE 0 END) AS inStockCount,
+        SUM(CASE WHEN F.usageStatus = 'under_repair' THEN 1 ELSE 0 END) AS underRepairCount,
+        SUM(CASE WHEN F.usageStatus = 'inactive' THEN 1 ELSE 0 END) AS inactiveCount
+    FROM #FilteredDevices F
+    GROUP BY
+        ISNULL(F.currentDeptId, 0),
+        ISNULL(F.currentDeptCode, 'KHO'),
+        ISNULL(F.currentDeptName, N'Chưa bàn giao (Kho)'),
+        F.deviceTypeId,
+        F.deviceTypeCode,
+        F.deviceTypeName,
+        F.isPrinter
+    ORDER BY
+        CASE WHEN ISNULL(F.currentDeptId, 0) = 0 THEN 1 ELSE 0 END ASC,
+        ISNULL(F.currentDeptName, N'Chưa bàn giao (Kho)') ASC,
+        F.deviceTypeName ASC;
+
+    -- Recordset 2 (items): Detailed device rows (capped at @vMaxRows = 5000) with single set-based hardware aggregation
+    ;WITH HwAgg AS (
         SELECT
+            DH.deviceId,
             STRING_AGG(
                 CONCAT(H.name, CASE WHEN HU.code IS NOT NULL THEN CONCAT(N' (', HU.code, N')') ELSE N'' END),
                 N', '
             ) WITHIN GROUP (ORDER BY H.name ASC, HU.id ASC) AS hardwareSummary
         FROM dbo.Devices_HardwareUnits DH
+        JOIN #FilteredDevices FD ON FD.id = DH.deviceId
         JOIN dbo.HardwareUnits HU ON HU.id = DH.hardwareUnitId
         JOIN dbo.Hardwares H ON H.id = HU.hardwareId
-        WHERE DH.deviceId = V.id
-          AND DH.isInactive = 0
-    ) HW
-    WHERE (@pDeptId IS NULL OR V.currentDeptId = @pDeptId)
-      AND (@pDeviceTypeId IS NULL OR V.deviceTypeId = @pDeviceTypeId)
-      AND (@vUsageStatus IS NULL OR V.usageStatus = @vUsageStatus)
-      AND (@pStartDate IS NULL OR V.purchaseDate >= CAST(@pStartDate AS DATETIME))
-      AND (@pEndDate IS NULL OR V.purchaseDate < DATEADD(DAY, 1, CAST(@pEndDate AS DATETIME)))
+        WHERE DH.isInactive = 0
+        GROUP BY DH.deviceId
+    )
+    SELECT TOP (@vMaxRows)
+        F.id,
+        F.code,
+        F.name,
+        F.deviceTypeId,
+        F.deviceTypeCode,
+        F.deviceTypeName,
+        F.isPrinter,
+        ISNULL(F.currentDeptId, 0) AS deptId,
+        ISNULL(F.currentDeptCode, 'KHO') AS deptCode,
+        ISNULL(F.currentDeptName, N'Chưa bàn giao (Kho)') AS deptName,
+        F.currentAssignmentStartDate AS assignedDate,
+        F.purchaseDate,
+        F.warrantyDate,
+        F.warrantyStatus,
+        F.usageStatus,
+        F.isUnderRepair,
+        F.isInactive,
+        F.note,
+        ISNULL(HW.hardwareSummary, N'') AS hardwareSummary
+    FROM #FilteredDevices F
+    LEFT JOIN HwAgg HW ON HW.deviceId = F.id
     ORDER BY
-        CASE WHEN V.currentDeptId IS NULL THEN 1 ELSE 0 END ASC,
-        ISNULL(V.currentDeptName, N'Chưa bàn giao (Kho)') ASC,
-        V.code ASC,
-        V.id ASC;
+        CASE WHEN F.currentDeptId IS NULL THEN 1 ELSE 0 END ASC,
+        ISNULL(F.currentDeptName, N'Chưa bàn giao (Kho)') ASC,
+        F.code ASC,
+        F.id ASC;
 
     -- Recordset 3 (meta): Total count & truncation indicator
-    DECLARE @vTotalMatching INT = (
-        SELECT COUNT(1)
-        FROM dbo.vw_DeviceCurrentStatus V
-        WHERE (@pDeptId IS NULL OR V.currentDeptId = @pDeptId)
-          AND (@pDeviceTypeId IS NULL OR V.deviceTypeId = @pDeviceTypeId)
-          AND (@vUsageStatus IS NULL OR V.usageStatus = @vUsageStatus)
-          AND (@pStartDate IS NULL OR V.purchaseDate >= CAST(@pStartDate AS DATETIME))
-          AND (@pEndDate IS NULL OR V.purchaseDate < DATEADD(DAY, 1, CAST(@pEndDate AS DATETIME)))
-    );
+    DECLARE @vTotalMatching INT = (SELECT COUNT(1) FROM #FilteredDevices);
 
     SELECT
         @vTotalMatching AS totalItems,

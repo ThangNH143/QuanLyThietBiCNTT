@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 export const hardwareIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã mẫu phần cứng phải là số nguyên dương.' })
+    .number({ error: 'Mã mẫu phần cứng phải là số nguyên dương.' })
     .int('Mã mẫu phần cứng phải là số nguyên dương.')
     .positive('Mã mẫu phần cứng phải là số nguyên dương.')
 });
@@ -47,17 +47,17 @@ export const listHardwaresQuerySchema = z.object({
 
 export const createHardwareSchema = z.object({
   code: z
-    .string({ required_error: 'Mã mẫu phần cứng không được để trống.' })
+    .string({ error: 'Mã mẫu phần cứng không được để trống.' })
     .trim()
     .min(1, 'Mã mẫu phần cứng không được để trống.')
     .max(10, 'Mã mẫu phần cứng tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Tên mẫu phần cứng không được để trống.' })
+    .string({ error: 'Tên mẫu phần cứng không được để trống.' })
     .trim()
     .min(1, 'Tên mẫu phần cứng không được để trống.')
     .max(200, 'Tên mẫu phần cứng tối đa 200 ký tự.'),
   hardwareTypeId: z.coerce
-    .number({ required_error: 'Vui lòng chọn loại phần cứng.' })
+    .number({ error: 'Vui lòng chọn loại phần cứng.' })
     .int('Loại phần cứng không hợp lệ.')
     .positive('Loại phần cứng không hợp lệ.'),
   note: z

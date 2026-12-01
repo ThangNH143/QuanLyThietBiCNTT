@@ -140,21 +140,7 @@ BEGIN
             ELSE N'%' + LTRIM(RTRIM(@pName)) + N'%'
         END;
 
-    -- Group A (DATA-SCHEMA.md 4.1): recordsets[0] = [{ total }], recordsets[1] = data
-    SELECT COUNT(V.id) AS total, COUNT(V.id) AS totalItems
-    FROM dbo.vw_DeviceCurrentStatus V
-    WHERE (@vFilter = 'all'
-           OR (@vFilter = 'active' AND V.isInactive = 0)
-           OR (@vFilter = 'inactive' AND V.isInactive = 1))
-      AND (@vCodePattern IS NULL OR V.code LIKE @vCodePattern)
-      AND (@vNamePattern IS NULL OR V.name LIKE @vNamePattern)
-      AND (@pDeviceTypeId IS NULL OR V.deviceTypeId = @pDeviceTypeId)
-      AND (@pStartDate IS NULL OR V.purchaseDate >= CAST(@pStartDate AS DATETIME))
-      AND (@pEndDate IS NULL OR V.purchaseDate < DATEADD(DAY, 1, CAST(@pEndDate AS DATETIME)))
-      AND (@pDeptId IS NULL OR V.currentDeptId = @pDeptId)
-      AND (@vUsageStatus IS NULL OR V.usageStatus = @vUsageStatus)
-      AND (@vWarrantyStatus IS NULL OR V.warrantyStatus = @vWarrantyStatus);
-
+    -- Materialize matching devices ONCE so total count and paginated slice avoid scanning vw_DeviceCurrentStatus twice
     SELECT
         V.id,
         V.code,
@@ -175,23 +161,9 @@ BEGIN
         V.currentAssignmentStartDate,
         V.isUnderRepair,
         V.usageStatus,
-        V.warrantyStatus,
-        ISNULL(HW.hardwareSummary, N'') AS hardwareSummary,
-        ISNULL(HW.hardwareCount, 0) AS hardwareCount
+        V.warrantyStatus
+    INTO #MatchedDevices
     FROM dbo.vw_DeviceCurrentStatus V
-    OUTER APPLY (
-        SELECT
-            STRING_AGG(
-                CONCAT(H.name, CASE WHEN HU.code IS NOT NULL THEN CONCAT(N' (', HU.code, N')') ELSE N'' END),
-                N', '
-            ) WITHIN GROUP (ORDER BY H.name ASC, HU.id ASC) AS hardwareSummary,
-            COUNT(1) AS hardwareCount
-        FROM dbo.Devices_HardwareUnits DH
-        JOIN dbo.HardwareUnits HU ON HU.id = DH.hardwareUnitId
-        JOIN dbo.Hardwares H ON H.id = HU.hardwareId
-        WHERE DH.deviceId = V.id
-          AND DH.isInactive = 0
-    ) HW
     WHERE (@vFilter = 'all'
            OR (@vFilter = 'active' AND V.isInactive = 0)
            OR (@vFilter = 'inactive' AND V.isInactive = 1))
@@ -202,9 +174,77 @@ BEGIN
       AND (@pEndDate IS NULL OR V.purchaseDate < DATEADD(DAY, 1, CAST(@pEndDate AS DATETIME)))
       AND (@pDeptId IS NULL OR V.currentDeptId = @pDeptId)
       AND (@vUsageStatus IS NULL OR V.usageStatus = @vUsageStatus)
-      AND (@vWarrantyStatus IS NULL OR V.warrantyStatus = @vWarrantyStatus)
-    ORDER BY V.id DESC
-    OFFSET @vOffset ROWS FETCH NEXT @vLimit ROWS ONLY;
+      AND (@vWarrantyStatus IS NULL OR V.warrantyStatus = @vWarrantyStatus);
+
+    -- Group A (DATA-SCHEMA.md 4.1): recordsets[0] = [{ total }], recordsets[1] = data
+    SELECT COUNT(id) AS total, COUNT(id) AS totalItems
+    FROM #MatchedDevices;
+
+    -- Paginate matching devices first so OUTER APPLY STRING_AGG runs only on @vLimit rows instead of full table
+    ;WITH PageRows AS (
+        SELECT
+            M.id,
+            M.code,
+            M.name,
+            M.deviceTypeId,
+            M.purchaseDate,
+            M.note,
+            M.isInactive,
+            M.warrantyDate,
+            M.rowVersion,
+            M.deviceTypeName,
+            M.deviceTypeCode,
+            M.isPrinter,
+            M.currentAssignmentId,
+            M.currentDeptId,
+            M.currentDeptCode,
+            M.currentDeptName,
+            M.currentAssignmentStartDate,
+            M.isUnderRepair,
+            M.usageStatus,
+            M.warrantyStatus
+        FROM #MatchedDevices M
+        ORDER BY M.id DESC
+        OFFSET @vOffset ROWS FETCH NEXT @vLimit ROWS ONLY
+    )
+    SELECT
+        P.id,
+        P.code,
+        P.name,
+        P.deviceTypeId,
+        P.purchaseDate,
+        P.note,
+        P.isInactive,
+        P.warrantyDate,
+        P.rowVersion,
+        P.deviceTypeName,
+        P.deviceTypeCode,
+        P.isPrinter,
+        P.currentAssignmentId,
+        P.currentDeptId,
+        P.currentDeptCode,
+        P.currentDeptName,
+        P.currentAssignmentStartDate,
+        P.isUnderRepair,
+        P.usageStatus,
+        P.warrantyStatus,
+        ISNULL(HW.hardwareSummary, N'') AS hardwareSummary,
+        ISNULL(HW.hardwareCount, 0) AS hardwareCount
+    FROM PageRows P
+    OUTER APPLY (
+        SELECT
+            STRING_AGG(
+                CONCAT(H.name, CASE WHEN HU.code IS NOT NULL THEN CONCAT(N' (', HU.code, N')') ELSE N'' END),
+                N', '
+            ) WITHIN GROUP (ORDER BY H.name ASC, HU.id ASC) AS hardwareSummary,
+            COUNT(1) AS hardwareCount
+        FROM dbo.Devices_HardwareUnits DH
+        JOIN dbo.HardwareUnits HU ON HU.id = DH.hardwareUnitId
+        JOIN dbo.Hardwares H ON H.id = HU.hardwareId
+        WHERE DH.deviceId = P.id
+          AND DH.isInactive = 0
+    ) HW
+    ORDER BY P.id DESC;
 END
 GO
 
@@ -1153,18 +1193,58 @@ BEGIN
             )
           );
 
+    -- Paginate matching hardware units first so device assignment & open-repair lookups run only on @vLimit rows
+    ;WITH PageUnits AS (
+        SELECT
+            HU.id,
+            HU.code,
+            HU.hardwareId,
+            HU.serialNumber,
+            HU.purchaseDate,
+            HU.note,
+            HU.isInactive,
+            HU.warrantyDate,
+            H.name AS hardwareName,
+            H.code AS hardwareCode,
+            H.hardwareTypeId
+        FROM dbo.HardwareUnits HU
+        JOIN dbo.Hardwares H ON HU.hardwareId = H.id
+        WHERE (@vFilter = 'all'
+               OR (@vFilter = 'active' AND HU.isInactive = 0)
+               OR (@vFilter = 'inactive' AND HU.isInactive = 1))
+          AND (@vCodePattern IS NULL OR HU.code LIKE @vCodePattern)
+          AND (@vSerialPattern IS NULL OR ISNULL(HU.serialNumber, '') LIKE @vSerialPattern)
+          AND (@vHwNamePattern IS NULL OR H.name LIKE @vHwNamePattern)
+          AND (@pStartDate IS NULL OR HU.purchaseDate >= @pStartDate)
+          AND (@pEndDate IS NULL OR HU.purchaseDate < DATEADD(DAY, 1, @pEndDate))
+          AND (@pHardwareId IS NULL OR HU.hardwareId = @pHardwareId)
+          AND (@pHardwareTypeId IS NULL OR H.hardwareTypeId = @pHardwareTypeId)
+          AND (
+                @vWarrantyFilter IS NULL
+                OR (
+                    CASE
+                        WHEN HU.warrantyDate IS NULL THEN 'none'
+                        WHEN CAST(HU.warrantyDate AS DATE) < CAST(GETDATE() AS DATE) THEN 'expired'
+                        WHEN CAST(HU.warrantyDate AS DATE) <= DATEADD(DAY, @vExpiringDays, CAST(GETDATE() AS DATE)) THEN 'expiring'
+                        ELSE 'valid'
+                    END = @vWarrantyFilter
+                )
+              )
+        ORDER BY HU.id DESC
+        OFFSET @vOffset ROWS FETCH NEXT @vLimit ROWS ONLY
+    )
     SELECT
-        HU.id,
-        HU.code,
-        HU.hardwareId,
-        HU.serialNumber,
-        HU.purchaseDate,
-        HU.note,
-        HU.isInactive,
-        HU.warrantyDate,
-        H.name AS hardwareName,
-        H.code AS hardwareCode,
-        H.hardwareTypeId,
+        P.id,
+        P.code,
+        P.hardwareId,
+        P.serialNumber,
+        P.purchaseDate,
+        P.note,
+        P.isInactive,
+        P.warrantyDate,
+        P.hardwareName,
+        P.hardwareCode,
+        P.hardwareTypeId,
         HT.name AS hardwareTypeName,
         HT.code AS hardwareTypeCode,
         D.id AS assignedDeviceId,
@@ -1172,9 +1252,9 @@ BEGIN
         D.name AS assignedDeviceName,
         DH.attachedDate,
         CASE
-            WHEN HU.warrantyDate IS NULL THEN 'none'
-            WHEN CAST(HU.warrantyDate AS DATE) < CAST(GETDATE() AS DATE) THEN 'expired'
-            WHEN CAST(HU.warrantyDate AS DATE) <= DATEADD(DAY, @vExpiringDays, CAST(GETDATE() AS DATE)) THEN 'expiring'
+            WHEN P.warrantyDate IS NULL THEN 'none'
+            WHEN CAST(P.warrantyDate AS DATE) < CAST(GETDATE() AS DATE) THEN 'expired'
+            WHEN CAST(P.warrantyDate AS DATE) <= DATEADD(DAY, @vExpiringDays, CAST(GETDATE() AS DATE)) THEN 'expiring'
             ELSE 'valid'
         END AS warrantyStatus,
         CASE
@@ -1184,38 +1264,15 @@ BEGIN
                 LEFT JOIN dbo.RepairHardwareUnits RHU ON RHU.repairId = R.id
                 WHERE R.isInactive = 0
                   AND R.status IN ('opened', 'in-progress')
-                  AND (R.hardwareUnitId = HU.id OR RHU.hardwareUnitId = HU.id)
+                  AND (R.hardwareUnitId = P.id OR RHU.hardwareUnitId = P.id)
             ) THEN CAST(1 AS BIT)
             ELSE CAST(0 AS BIT)
         END AS isUnderRepair
-    FROM dbo.HardwareUnits HU
-    JOIN dbo.Hardwares H ON HU.hardwareId = H.id
-    LEFT JOIN dbo.HardwareTypes HT ON HT.id = H.hardwareTypeId
-    LEFT JOIN dbo.Devices_HardwareUnits DH ON DH.hardwareUnitId = HU.id AND DH.isInactive = 0
+    FROM PageUnits P
+    LEFT JOIN dbo.HardwareTypes HT ON HT.id = P.hardwareTypeId
+    LEFT JOIN dbo.Devices_HardwareUnits DH ON DH.hardwareUnitId = P.id AND DH.isInactive = 0
     LEFT JOIN dbo.Devices D ON D.id = DH.deviceId
-    WHERE (@vFilter = 'all'
-           OR (@vFilter = 'active' AND HU.isInactive = 0)
-           OR (@vFilter = 'inactive' AND HU.isInactive = 1))
-      AND (@vCodePattern IS NULL OR HU.code LIKE @vCodePattern)
-      AND (@vSerialPattern IS NULL OR ISNULL(HU.serialNumber, '') LIKE @vSerialPattern)
-      AND (@vHwNamePattern IS NULL OR H.name LIKE @vHwNamePattern)
-      AND (@pStartDate IS NULL OR HU.purchaseDate >= @pStartDate)
-      AND (@pEndDate IS NULL OR HU.purchaseDate < DATEADD(DAY, 1, @pEndDate))
-      AND (@pHardwareId IS NULL OR HU.hardwareId = @pHardwareId)
-      AND (@pHardwareTypeId IS NULL OR H.hardwareTypeId = @pHardwareTypeId)
-      AND (
-            @vWarrantyFilter IS NULL
-            OR (
-                CASE
-                    WHEN HU.warrantyDate IS NULL THEN 'none'
-                    WHEN CAST(HU.warrantyDate AS DATE) < CAST(GETDATE() AS DATE) THEN 'expired'
-                    WHEN CAST(HU.warrantyDate AS DATE) <= DATEADD(DAY, @vExpiringDays, CAST(GETDATE() AS DATE)) THEN 'expiring'
-                    ELSE 'valid'
-                END = @vWarrantyFilter
-            )
-          )
-    ORDER BY HU.id DESC
-    OFFSET @vOffset ROWS FETCH NEXT @vLimit ROWS ONLY;
+    ORDER BY P.id DESC;
 END
 GO
 

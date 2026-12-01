@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 export const hardwareTypeIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã loại phần cứng phải là số nguyên dương.' })
+    .number({ error: 'Mã loại phần cứng phải là số nguyên dương.' })
     .int('Mã loại phần cứng phải là số nguyên dương.')
     .positive('Mã loại phần cứng phải là số nguyên dương.')
 });
@@ -38,12 +38,12 @@ export const listHardwareTypesQuerySchema = z.object({
 
 export const createHardwareTypeSchema = z.object({
   code: z
-    .string({ required_error: 'Mã loại phần cứng không được để trống.' })
+    .string({ error: 'Mã loại phần cứng không được để trống.' })
     .trim()
     .min(1, 'Mã loại phần cứng không được để trống.')
     .max(10, 'Mã loại phần cứng tối đa 10 ký tự.'),
   name: z
-    .string({ required_error: 'Tên loại phần cứng không được để trống.' })
+    .string({ error: 'Tên loại phần cứng không được để trống.' })
     .trim()
     .min(1, 'Tên loại phần cứng không được để trống.')
     .max(200, 'Tên loại phần cứng tối đa 200 ký tự.'),

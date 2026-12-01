@@ -75,7 +75,7 @@ const optionalDateSchema = z
 
 const requiredBrokenDateSchema = z
   .union([
-    z.string({ required_error: 'Ngày hư hỏng là bắt buộc.' }).trim().min(1, 'Ngày hư hỏng là bắt buộc.'),
+    z.string({ error: 'Ngày hư hỏng là bắt buộc.' }).trim().min(1, 'Ngày hư hỏng là bắt buộc.'),
     z.date()
   ])
   .transform((val) => {
@@ -104,7 +104,7 @@ const optionalPositiveIntSchema = z.preprocess(
     return '__INVALID_INT__';
   },
   z
-    .number({ invalid_type_error: 'Giá trị phải là số nguyên dương.' })
+    .number({ error: 'Giá trị phải là số nguyên dương.' })
     .int('Giá trị phải là số nguyên dương.')
     .positive('Giá trị phải là số nguyên dương.')
     .nullable()
@@ -128,7 +128,7 @@ const optionalDecimalSchema = z.preprocess(
     return '__INVALID_DECIMAL__';
   },
   z
-    .number({ invalid_type_error: 'Giá trị phải là số hợp lệ.' })
+    .number({ error: 'Giá trị phải là số hợp lệ.' })
     .nullable()
     .optional()
     .transform((v) => (typeof v === 'number' && Number.isFinite(v) ? v : null))
@@ -144,14 +144,14 @@ const optionalShortString = (maxLen, label) =>
 
 export const repairIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã phiếu sửa chữa phải là số nguyên dương.' })
+    .number({ error: 'Mã phiếu sửa chữa phải là số nguyên dương.' })
     .int('Mã phiếu sửa chữa phải là số nguyên dương.')
     .positive('Mã phiếu sửa chữa phải là số nguyên dương.')
 });
 
 export const repairDeviceIdParamsSchema = z.object({
   deviceId: z.coerce
-    .number({ invalid_type_error: 'Mã thiết bị phải là số nguyên dương.' })
+    .number({ error: 'Mã thiết bị phải là số nguyên dương.' })
     .int('Mã thiết bị phải là số nguyên dương.')
     .positive('Mã thiết bị phải là số nguyên dương.')
 });
@@ -185,7 +185,7 @@ const repairStatusEnum = z.enum(['opened', 'in-progress', 'completed', 'canceled
 const hardwareUnitIdsSchema = z
   .array(
     z.coerce
-      .number({ invalid_type_error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
+      .number({ error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
       .int('Mã cá thể linh kiện phải là số nguyên dương.')
       .positive('Mã cá thể linh kiện phải là số nguyên dương.')
   )
@@ -232,7 +232,7 @@ function validateRepairDates(data, ctx) {
 export const createRepairSchema = z
   .object({
     deviceId: z.coerce
-      .number({ required_error: 'Vui lòng chọn thiết bị cần sửa chữa.' })
+      .number({ error: 'Vui lòng chọn thiết bị cần sửa chữa.' })
       .int('Mã thiết bị không hợp lệ.')
       .positive('Mã thiết bị không hợp lệ.'),
     hardwareUnitId: optionalPositiveIntSchema,
@@ -254,7 +254,7 @@ export const createRepairSchema = z
 export const updateRepairSchema = z
   .object({
     deviceId: z.coerce
-      .number({ required_error: 'Vui lòng chọn thiết bị.' })
+      .number({ error: 'Vui lòng chọn thiết bị.' })
       .int('Mã thiết bị không hợp lệ.')
       .positive('Mã thiết bị không hợp lệ.'),
     hardwareUnitId: optionalPositiveIntSchema,

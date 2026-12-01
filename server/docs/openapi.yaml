@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: QuanLyThietBiCNTT v3.0 — BVĐKKV Long Khánh Modular REST API Server
-  version: 3.0.0-phase7
+  version: 3.0.0
   description: >-
     Đặc tả OpenAPI 3.1 cho Nền tảng REST API Server Đa-WebApp Nội bộ Bệnh viện Đa khoa Khu vực Long Khánh.
     Phân tách rõ `/api/v1/core/*` (Lõi dùng chung đa-WebApp: SSO Auth, Tài khoản, Khoa/Phòng, Nhân sự,
@@ -114,6 +114,15 @@ paths:
       summary: Kiểm tra sức khỏe API Server & kết nối SQL Server
       responses:
         '200': { description: OK }
+        '503': { description: SQL Server không khả dụng }
+
+  /core/healthz:
+    get:
+      tags: [Health]
+      summary: Đường dẫn bí danh kiểm tra sức khỏe API Server & kết nối SQL Server dưới namespace Core
+      responses:
+        '200': { description: OK }
+        '503': { description: SQL Server không khả dụng }
 
   /core/auth/csrf:
     get:

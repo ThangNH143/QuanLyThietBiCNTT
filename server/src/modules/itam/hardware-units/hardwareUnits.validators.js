@@ -25,7 +25,7 @@ const optionalIsoDateSchema = z
 
 export const hardwareUnitIdParamsSchema = z.object({
   id: z.coerce
-    .number({ invalid_type_error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
+    .number({ error: 'Mã cá thể linh kiện phải là số nguyên dương.' })
     .int('Mã cá thể linh kiện phải là số nguyên dương.')
     .positive('Mã cá thể linh kiện phải là số nguyên dương.')
 });
@@ -86,7 +86,7 @@ export const createHardwareUnitSchema = z.object({
     .nullish()
     .transform((val) => (val && val.length > 0 ? val : null)),
   hardwareId: z.coerce
-    .number({ required_error: 'Vui lòng chọn mẫu phần cứng.' })
+    .number({ error: 'Vui lòng chọn mẫu phần cứng.' })
     .int('Mẫu phần cứng không hợp lệ.')
     .positive('Mẫu phần cứng không hợp lệ.'),
   purchaseDate: optionalIsoDateSchema,
