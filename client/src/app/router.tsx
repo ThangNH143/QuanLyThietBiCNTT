@@ -28,6 +28,8 @@ import { DepartmentsPage } from '../features/master-data/DepartmentsPage';
 import { DeviceTypesPage } from '../features/master-data/DeviceTypesPage';
 import { HardwarePage } from '../features/hardware/HardwarePage';
 import { DevicesPage } from '../features/devices/DevicesPage';
+import { AssignmentsPage } from '../features/assignments/AssignmentsPage';
+import { RepairsPage } from '../features/repairs/RepairsPage';
 import { HOSPITAL_NAVIGATION } from './navigation';
 
 const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -62,6 +64,14 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
   '/devices': {
     title: 'Quản lý Thiết bị CNTT (Quick Config, 360°, CSV & QR)',
     subtitle: 'Danh sách tài sản, Cấu hình nhanh 1 bước, Nhân bản 1-Click, Hồ sơ 360° & Tem QR Offline'
+  },
+  '/assignments': {
+    title: 'Bàn giao, Luân chuyển 1 Bước & Biên bản PDF',
+    subtitle: 'Quản lý giao nhận Khoa/Phòng, luân chuyển nguyên tử & xuất Biên bản Bàn giao / Thu hồi PDF'
+  },
+  '/repairs': {
+    title: 'Quản lý Sửa chữa Nhiều Linh kiện & 2 Mẫu PDF',
+    subtitle: 'Chọn tối đa 20 linh kiện kèm Bảo hành, 1-Click tháo linh kiện hỏng & xuất 2 biểu mẫu PDF'
   },
   '/admin/accounts': {
     title: 'Quản trị — Tài khoản Đăng nhập SSO',
@@ -266,15 +276,11 @@ export function AppRouter(): React.ReactElement {
           {/* Phase 5 — IT Devices (Quick Config, Clone, Bulk Import CSV, 360° & Offline QR) */}
           <Route path="/devices" element={<DevicesPage />} />
 
-          {/* Upcoming Phases 6–7 placeholders */}
-          <Route
-            path="/assignments"
-            element={<UpcomingPhasePlaceholder title="Bàn giao, Luân chuyển 1 Bước & Biên bản PDF" phaseLabel="Phase 6 (T6.2)" />}
-          />
-          <Route
-            path="/repairs"
-            element={<UpcomingPhasePlaceholder title="Quản lý Sửa chữa & Xuất 2 Mẫu PDF" phaseLabel="Phase 6 (T6.3)" />}
-          />
+          {/* Phase 6 — Assignments / 1-Step Transfer + PDF & Multi-Hardware Repairs + 2 PDFs */}
+          <Route path="/assignments" element={<AssignmentsPage />} />
+          <Route path="/repairs" element={<RepairsPage />} />
+
+          {/* Upcoming Phase 7 placeholder */}
           <Route
             path="/printer-ink"
             element={<UpcomingPhasePlaceholder title="Quản lý Máy in, Phiếu nhập Mực & Bơm mực" phaseLabel="Phase 7 (T7.1–T7.3)" />}

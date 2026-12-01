@@ -14,6 +14,7 @@ import {
   ArrowLeftRight,
   Copy,
   Cpu,
+  FileText,
   Loader2,
   Printer,
   QrCode,
@@ -21,6 +22,7 @@ import {
   Wrench
 } from 'lucide-react';
 import { Modal, RequireRole, StatusBadge } from '../../../design-system';
+import { buildApiUrl } from '../../../shared/apiClient';
 import {
   formatCurrencyVnd,
   formatDateVi,
@@ -314,12 +316,34 @@ export function Profile360Modal({
                         </span>
                       )}
                     </div>
-                    <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#475569]">
-                      <span className="tabular-nums">Từ ngày: {formatDateVi(asg.startDate)}</span>
-                      <span className="tabular-nums">
-                        Đến ngày: {asg.endDate ? formatDateVi(asg.endDate) : 'Hiện tại'}
-                      </span>
-                      {asg.note && <span>Ghi chú: {asg.note}</span>}
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1">
+                        <span className="tabular-nums">Từ ngày: {formatDateVi(asg.startDate)}</span>
+                        <span className="tabular-nums">
+                          Đến ngày: {asg.endDate ? formatDateVi(asg.endDate) : 'Hiện tại'}
+                        </span>
+                        {asg.note && <span>Ghi chú: {asg.note}</span>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <a
+                          href={buildApiUrl(`/api/v1/itam/assignments/${asg.id}/reports/handover/pdf`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded border border-[#BAE6FD] bg-[#F0F9FF] px-2 py-0.5 text-[10px] font-semibold text-[#005A9C] hover:bg-[#E0F2FE]"
+                        >
+                          <FileText className="h-3 w-3" /> BB Giao PDF
+                        </a>
+                        {!asg.isActive && (
+                          <a
+                            href={buildApiUrl(`/api/v1/itam/assignments/${asg.id}/reports/revoke/pdf`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#475569] hover:bg-[#F1F5F9]"
+                          >
+                            <FileText className="h-3 w-3" /> BB Thu hồi PDF
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))
@@ -360,6 +384,24 @@ export function Profile360Modal({
                         {rep.damageDescription || rep.note}
                       </p>
                     )}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={buildApiUrl(`/api/v1/itam/repairs/${rep.id}/reports/request/pdf`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded bg-[#005A9C] px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[#004475]"
+                      >
+                        <FileText className="h-3 w-3" /> Đề nghị SC PDF
+                      </a>
+                      <a
+                        href={buildApiUrl(`/api/v1/itam/repairs/${rep.id}/reports/inspection/pdf`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#334155] hover:bg-[#F1F5F9]"
+                      >
+                        <FileText className="h-3 w-3" /> BB Kiểm tra PDF
+                      </a>
+                    </div>
                   </div>
                 ))
               )}

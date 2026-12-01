@@ -5,18 +5,23 @@
  */
 
 import http from 'node:http';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import app from './app.js';
 import env from './config/env.js';
 import { poolPromise, closePool, sql } from './config/db.js';
 import { sessionStore } from './config/session.js';
+import { cleanupTempReports } from './shared/cleanupTempReports.js';
+import { defaultPdfQueue } from './shared/docxReportService.js';
 
 export const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 15_000; // 15 seconds per ARCHITECTURE.md 2.3
 const SESSION_CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 const AUDIT_PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours check for 24-month retention
+const TEMP_REPORTS_CLEANUP_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
 /**
- * Starts background maintenance timers (expired session pruning & 24-month audit log purge).
+ * Starts background maintenance timers (expired session pruning, 24-month audit log purge,
+ * and expired temporary PDF report cleanup while preserving `lo_profile_1/2`).
  * Timers are `.unref()`'d so they never block clean process exit.
  *
  * @returns {{ stopTimers: () => void }}
@@ -44,10 +49,20 @@ export function startMaintenanceTimers() {
   }, AUDIT_PURGE_INTERVAL_MS);
   auditTimer.unref?.();
 
+  const tempReportsTimer = setInterval(() => {
+    try {
+      cleanupTempReports();
+    } catch (err) {
+      console.warn('[Maintenance] Temp reports cleanup warning:', err.message);
+    }
+  }, TEMP_REPORTS_CLEANUP_INTERVAL_MS);
+  tempReportsTimer.unref?.();
+
   return {
     stopTimers() {
       clearInterval(sessionTimer);
       clearInterval(auditTimer);
+      clearInterval(tempReportsTimer);
     }
   };
 }
@@ -68,6 +83,9 @@ export function setupGracefulShutdown(server, options = {}) {
   const timeoutMs = options.timeoutMs ?? GRACEFUL_SHUTDOWN_TIMEOUT_MS;
   const stopTimers = options.stopTimers || (() => {});
   const closeDbPool = options.closeDbPool || closePool;
+  const waitForPdfQueue =
+    options.waitForPdfQueue ||
+    (() => defaultPdfQueue.waitForIdle(Math.max(1000, timeoutMs - 2000)));
   const onExit = options.onExit || ((code) => process.exit(code));
 
   let isShuttingDown = false;
@@ -91,18 +109,21 @@ export function setupGracefulShutdown(server, options = {}) {
     forceTimer.unref?.();
 
     try {
-      await new Promise((resolve) => {
-        if (!server.listening) {
-          return resolve();
-        }
-        server.close(() => resolve());
-      });
+      await Promise.all([
+        new Promise((resolve) => {
+          if (!server.listening) {
+            return resolve();
+          }
+          server.close(() => resolve());
+        }),
+        waitForPdfQueue()
+      ]);
 
       await closeDbPool();
       clearTimeout(forceTimer);
 
       if (env.NODE_ENV !== 'test') {
-        console.log('[Server] HTTP server and SQL ConnectionPool closed cleanly.');
+        console.log('[Server] HTTP server, PDF queue, and SQL ConnectionPool closed cleanly.');
       }
       onExit(0);
     } catch (err) {
@@ -165,7 +186,6 @@ const isMainModule =
   process.argv[1] &&
   path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
-import path from 'node:path';
 if (isMainModule) {
   startServer().catch((err) => {
     console.error('[Server Fatal] Failed to start API Server:', err.message);

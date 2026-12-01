@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: QuanLyThietBiCNTT v3.0 — BVĐKKV Long Khánh Modular REST API Server
-  version: 3.0.0-phase5
+  version: 3.0.0-phase6
   description: >-
     Đặc tả OpenAPI 3.1 cho Nền tảng REST API Server Đa-WebApp Nội bộ Bệnh viện Đa khoa Khu vực Long Khánh.
     Phân tách rõ `/api/v1/core/*` (Lõi dùng chung đa-WebApp: SSO Auth, Tài khoản, Khoa/Phòng, Nhân sự,
@@ -774,3 +774,190 @@ paths:
           description: Stream file CSV UTF-8 BOM
           content:
             text/csv: {}
+
+  /itam/assignments:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Danh sách phân trang Bàn giao thiết bị (`?page=&limit=&status=&deviceName=&deptId=&deviceId=`, kèm `rowVersion`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách phân trang kèm `meta.pagination` }
+    post:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Tạo lượt bàn giao mới cho Khoa/Phòng (chặn gán trùng active `409 BUSINESS_RULE_VIOLATION`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Bàn giao thành công }
+        '409': { description: Thiết bị đã có bàn giao active hoặc đang sửa mở }
+
+  /itam/assignments/{id}:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Chi tiết 1 bản ghi bàn giao (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết bàn giao kèm `rowVersion` }
+        '404': { description: Không tìm thấy bản ghi bàn giao }
+    put:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Cập nhật bản ghi bàn giao có kiểm `rowVersion` (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+        '409': { description: Xung đột `CONCURRENT_MODIFICATION` hoặc nghiệp vụ }
+    delete:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Xóa bản ghi bàn giao nhập sai (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa bản ghi bàn giao }
+
+  /itam/assignments/{id}/revoke:
+    patch:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Thu hồi thiết bị về kho giữ trọn lịch sử (`endDate`, `isInactive = 1`, kiểm `rowVersion`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Thu hồi thành công }
+        '409': { description: Đã thu hồi trước đó hoặc lệch `rowVersion` }
+
+  /itam/assignments/{id}/transfer:
+    post:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Luân chuyển 1 bước Khoa A → Khoa B trong 1 SQL Transaction (đóng cũ + mở mới, kiểm `rowVersion`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ oldAssignmentId, newAssignmentId, oldDeptId, newDeptId, assignment }` }
+        '409': { description: Khoa đích trùng khoa hiện tại hoặc lệch `rowVersion` }
+
+  /itam/assignments/{id}/reports/handover/pdf:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Xuất PDF Biên bản Bàn giao Thiết bị (`templates/assignments/handover-template.docx` qua hàng đợi 2 slot, quá 20 trả `429`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: Stream PDF Biên bản Bàn giao
+          content:
+            application/pdf: {}
+        '429': { description: Hàng đợi xuất PDF quá tải (> 20 tác vụ) }
+
+  /itam/assignments/{id}/reports/revoke/pdf:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Xuất PDF Biên bản Thu hồi Thiết bị (`templates/assignments/revoke-template.docx` qua hàng đợi 2 slot, quá 20 trả `429`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: Stream PDF Biên bản Thu hồi
+          content:
+            application/pdf: {}
+        '429': { description: Hàng đợi xuất PDF quá tải (> 20 tác vụ) }
+
+  /itam/repairs/available-devices:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Danh sách thiết bị đủ điều kiện tạo phiếu sửa chữa (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách thiết bị active }
+
+  /itam/repairs/technicians:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Danh sách kỹ thuật viên Phòng CNTT theo `SystemSettings.it_department_code` (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách KTV CNTT }
+
+  /itam/repairs/survey-users:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Danh sách nhân sự khảo sát sửa chữa theo `SystemSettings.it_department_code` (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách nhân sự khảo sát }
+
+  /itam/repairs/devices/{deviceId}/hardware-units:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Danh sách linh kiện đang gắn của thiết bị kèm `warrantyStatus` & `isLocked` (`?repairId=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách cá thể linh kiện kèm tình trạng bảo hành }
+
+  /itam/repairs:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Danh sách phân trang Phiếu sửa chữa nhiều linh kiện (`?page=&limit=&deviceKeyword=&hardwareKeyword=&status=&deptId=&startDate=&endDate=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách phiếu sửa chữa kèm `hardwareSummary`, `rowVersion`, `estimatedCost` }
+    post:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Tạo phiếu sửa chữa nhiều linh kiện (TVP `dbo.tt_IdList`, tối đa 20 linh kiện) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo phiếu sửa chữa thành công }
+        '409': { description: Linh kiện đang bị khóa bởi phiếu sửa chữa mở khác }
+
+  /itam/repairs/{id}:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Chi tiết phiếu sửa chữa kèm danh sách `hardwareUnits` và `warrantyStatus` (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết phiếu sửa chữa }
+        '404': { description: Không tìm thấy phiếu sửa chữa }
+    put:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Cập nhật phiếu sửa chữa (hỗ trợ TVP nhiều linh kiện, `rowVersion` -> `409 CONCURRENT_MODIFICATION`, và cờ 1-Click `detachAndDeactivateUnits` khi `status = 'completed'`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+        '409': { description: Xung đột `CONCURRENT_MODIFICATION` hoặc linh kiện bị khóa }
+    delete:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Xóa phiếu sửa chữa (chỉ cho phép ở trạng thái `opened`, xóa tường minh bảng con) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã xóa phiếu sửa chữa }
+        '409': { description: Không thể xóa phiếu khác trạng thái `opened` }
+
+  /itam/repairs/{id}/report-detail:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Lấy thông tin biểu mẫu sửa chữa (tự điền tên người ký mặc định từ `SystemSettings` & `deviceUseDate` nếu chưa lưu) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Dữ liệu biểu mẫu sửa chữa (30 trường) }
+    put:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Lưu / cập nhật thông tin biểu mẫu sửa chữa (`dbo.RepairReportDetails`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Lưu thông tin biểu mẫu thành công }
+
+  /itam/repairs/{id}/reports/request/pdf:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Xuất PDF Phiếu Đề nghị Sửa chữa (`templates/repairs/repair-request-template.docx` — Khoa/Phòng tại ngày hỏng + gộp nhiều linh kiện bằng `STRING_AGG`, hàng đợi 2 slot) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: Stream PDF Phiếu Đề nghị Sửa chữa
+          content:
+            application/pdf: {}
+        '429': { description: Hàng đợi xuất PDF quá tải (> 20 tác vụ) }
+
+  /itam/repairs/{id}/reports/inspection/pdf:
+    get:
+      tags: [ITAM - Assignments & Repairs]
+      summary: Xuất PDF Biên bản Kiểm tra Tình trạng Hư hỏng (`templates/repairs/repair-inspection-template.docx` — Khoa/Phòng tại ngày hỏng + `STRING_AGG`, hàng đợi 2 slot) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: Stream PDF Biên bản Kiểm tra
+          content:
+            application/pdf: {}
+        '429': { description: Hàng đợi xuất PDF quá tải (> 20 tác vụ) }
