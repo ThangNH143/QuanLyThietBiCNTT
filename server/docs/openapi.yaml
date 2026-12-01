@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: QuanLyThietBiCNTT v3.0 — BVĐKKV Long Khánh Modular REST API Server
-  version: 3.0.0-phase6
+  version: 3.0.0-phase7
   description: >-
     Đặc tả OpenAPI 3.1 cho Nền tảng REST API Server Đa-WebApp Nội bộ Bệnh viện Đa khoa Khu vực Long Khánh.
     Phân tách rõ `/api/v1/core/*` (Lõi dùng chung đa-WebApp: SSO Auth, Tài khoản, Khoa/Phòng, Nhân sự,
@@ -775,6 +775,25 @@ paths:
           content:
             text/csv: {}
 
+  /itam/dashboard/reports/printer-ink:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Báo cáo Đa chiều Máy in & Tiêu hao Vật tư Mực (KPI, tổng hợp theo Khoa/Phòng & Vật tư kèm tồn âm, chi tiết nhật ký) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Trả về `{ kpi, summaryByDept, summaryBySupply, items }` kèm `meta.truncated` }
+
+  /itam/dashboard/reports/printer-ink/export:
+    get:
+      tags: [ITAM - Dashboard & Reports]
+      summary: Xuất CSV UTF-8 BOM Báo cáo Máy in & Vật tư Mực (hỗ trợ `?delimiter=semicolon`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200':
+          description: Stream file CSV UTF-8 BOM
+          content:
+            text/csv: {}
+
   /itam/assignments:
     get:
       tags: [ITAM - Assignments & Repairs]
@@ -961,3 +980,145 @@ paths:
           content:
             application/pdf: {}
         '429': { description: Hàng đợi xuất PDF quá tải (> 20 tác vụ) }
+
+  /itam/printer-ink/printers:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Danh sách phân trang Máy in (nhận diện qua `DeviceTypes.isPrinter = 1`) kèm hồ sơ, bộ đếm Drum/Hộp mực và cảnh báo ngưỡng theo `SystemSettings` (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách máy in kèm `meta.pagination` }
+
+  /itam/printer-ink/printers/{deviceId}/profile:
+    put:
+      tags: [ITAM - Printer & Ink]
+      summary: Tạo / cập nhật Hồ sơ Máy in (`cartridgeSupplyId`, `ipAddress`, `connectionType`, `note`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Hồ sơ máy in sau cập nhật }
+        '409': { description: Thiết bị không phải máy in (`isPrinter = 0`) }
+
+  /itam/printer-ink/supplies:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Danh sách phân trang Kho Vật tư Mực (lọc `supplyType`, `stockStatus=negative|low|normal`, tự đẩy tồn âm `< 0` lên đầu) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách vật tư mực kèm `stockQuantity`, `stockStatus` và `meta.pagination` }
+    post:
+      tags: [ITAM - Printer & Ink]
+      summary: Thêm mới danh mục Vật tư Mực (tồn ban đầu luôn `= 0`, biến động qua sổ cái) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo vật tư thành công }
+        '409': { description: Trùng mã vật tư (`code`) }
+
+  /itam/printer-ink/supplies/dropdown:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Dropdown danh sách Vật tư Mực đang hoạt động kèm tồn kho hiện tại (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách dropdown vật tư mực }
+
+  /itam/printer-ink/supplies/{id}:
+    put:
+      tags: [ITAM - Printer & Ink]
+      summary: Cập nhật thông tin Vật tư Mực (chặn sửa trực tiếp `stockQuantity`) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật thành công }
+        '409': { description: Trùng mã vật tư }
+
+  /itam/printer-ink/supplies/{id}/toggle:
+    patch:
+      tags: [ITAM - Printer & Ink]
+      summary: Tạm ngưng / Kích hoạt lại Vật tư Mực (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Cập nhật trạng thái thành công }
+
+  /itam/printer-ink/movements:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Sổ cái biến động tồn kho `dbo.PrinterStockMovements` bất biến (`?supplyId=&movementType=&page=&limit=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách dòng sổ cái tồn kho kèm `stockBefore`, `qtyChange`, `stockAfter` }
+
+  /itam/printer-ink/receipts:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Danh sách phân trang Phiếu nhập kho Vật tư Mực (`?search=&startDate=&endDate=&includeCanceled=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách phiếu nhập kho theo `receiptCode` duy nhất }
+    post:
+      tags: [ITAM - Printer & Ink]
+      summary: Lập Phiếu nhập kho Vật tư Mực (bắt buộc header `Idempotency-Key`, TVP `dbo.tt_SupplyQty`, cộng tồn tương đối + ghi sổ cái) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Tạo phiếu nhập kho thành công }
+        '400': { description: Thiếu `Idempotency-Key` hoặc dữ liệu không hợp lệ }
+        '409': { description: Trùng `receiptCode` (active) hoặc trùng khóa `Idempotency-Key` khác payload }
+
+  /itam/printer-ink/receipts/{id}:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Chi tiết Phiếu nhập kho kèm danh sách dòng vật tư (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết phiếu nhập kho }
+        '404': { description: Không tìm thấy phiếu nhập kho }
+
+  /itam/printer-ink/receipts/{id}/cancel:
+    patch:
+      tags: [ITAM - Printer & Ink]
+      summary: Hủy mềm Phiếu nhập kho (CHỈ `admin`, `technician` trả `403`, bắt buộc `reason`, tự động hoàn trừ kho + ghi sổ cái `cancel_receipt`) (`admin`)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã hủy mềm phiếu nhập kho và hoàn tồn }
+        '403': { description: Từ chối quyền (không phải `admin`) }
+        '409': { description: Phiếu nhập kho đã bị hủy trước đó }
+
+  /itam/printer-ink/logs:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Danh sách phân trang Nhật ký Bơm mực & Dịch vụ Máy in (`?deviceId=&deptId=&actionType=&startDate=&endDate=&includeCanceled=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Danh sách nhật ký dịch vụ máy in }
+    post:
+      tags: [ITAM - Printer & Ink]
+      summary: Ghi nhận Bơm mực 1-Click / Thay Drum / Thay Hộp mực (bắt buộc header `Idempotency-Key`, hỗ trợ `pageCounter`, trừ kho tương đối cho phép tồn âm + tính lại bộ đếm) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '201': { description: Ghi nhận nhật ký thành công }
+        '400': { description: Thiếu `Idempotency-Key` hoặc dữ liệu không hợp lệ }
+        '409': { description: Thiết bị không phải máy in hoặc xung đột `Idempotency-Key` }
+
+  /itam/printer-ink/logs/{id}:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Chi tiết 1 Nhật ký Dịch vụ Máy in kèm danh sách vật tư tiêu hao (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Chi tiết nhật ký dịch vụ }
+        '404': { description: Không tìm thấy nhật ký }
+
+  /itam/printer-ink/logs/{id}/cancel:
+    patch:
+      tags: [ITAM - Printer & Ink]
+      summary: Hủy mềm Nhật ký Dịch vụ Máy in (bắt buộc `reason`, tự động hoàn kho `cancel_service` & tính lại bộ đếm Drum/Hộp mực từ nhật ký) (`technician`+)
+      security: [{ SessionCookieAuth: [], CsrfHeaderAuth: [] }]
+      responses:
+        '200': { description: Đã hủy mềm nhật ký, hoàn kho và cập nhật lại bộ đếm }
+        '409': { description: Nhật ký đã bị hủy trước đó }
+
+  /itam/printer-ink/stats/by-department:
+    get:
+      tags: [ITAM - Printer & Ink]
+      summary: Thống kê lượt bơm mực & thay vật tư máy in theo Khoa/Phòng (`?startDate=&endDate=`) (`viewer`+)
+      security: [{ SessionCookieAuth: [] }]
+      responses:
+        '200': { description: Bảng thống kê theo Khoa/Phòng }

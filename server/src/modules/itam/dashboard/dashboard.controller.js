@@ -9,6 +9,7 @@ import { sendCsvResponse } from '../../../shared/csv.js';
 import {
   getDashboardSummary,
   getDeviceUsageReport,
+  getPrinterInkReport,
   getRepairSummaryReport
 } from './dashboard.service.js';
 
@@ -129,10 +130,58 @@ export async function exportRepairSummaryCsvHandler(req, res) {
   });
 }
 
+const PRINTER_ACTION_LABELS = {
+  refill: 'Bơm mực',
+  replace_cartridge: 'Thay hộp mực',
+  replace_drum: 'Thay Drum (Trống)',
+  replace_part: 'Thay linh kiện máy in',
+  maintenance: 'Bảo trì / Vệ sinh'
+};
+
+export async function getPrinterInkReportHandler(req, res) {
+  const customPool = req.app?.locals?.dbPool;
+  const filters = req.validated?.query || {};
+  const { data, meta } = await getPrinterInkReport(filters, { pool: customPool });
+  return apiResponse.success(res, data, 'OK', meta);
+}
+
+export async function exportPrinterInkCsvHandler(req, res) {
+  const customPool = req.app?.locals?.dbPool;
+  const filters = req.validated?.query || {};
+  const { data } = await getPrinterInkReport(filters, { pool: customPool });
+
+  const todayTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return sendCsvResponse(res, {
+    filename: `BaoCao_MayIn_VatTuMuc_${todayTag}.csv`,
+    delimiter: filters.delimiter,
+    columns: [
+      { key: 'logId', header: 'Mã lượt' },
+      { key: 'serviceDate', header: 'Ngày thực hiện', format: formatDateCell },
+      { key: 'deviceCode', header: 'Mã máy in' },
+      { key: 'deviceName', header: 'Tên máy in' },
+      { key: 'deptName', header: 'Khoa / Phòng' },
+      {
+        key: 'actionType',
+        header: 'Loại thao tác',
+        format: (v) => PRINTER_ACTION_LABELS[v] || v || ''
+      },
+      { key: 'pageCounter', header: 'Bộ đếm trang in' },
+      { key: 'itemsSummary', header: 'Vật tư tiêu hao' },
+      { key: 'totalSuppliesConsumed', header: 'Tổng SL vật tư' },
+      { key: 'senderName', header: 'Người đề nghị' },
+      { key: 'technicianName', header: 'Kỹ thuật viên' },
+      { key: 'note', header: 'Ghi chú' }
+    ],
+    rows: data.items
+  });
+}
+
 export default {
   getSummaryHandler,
   getDeviceUsageReportHandler,
   exportDeviceUsageCsvHandler,
   getRepairSummaryReportHandler,
-  exportRepairSummaryCsvHandler
+  exportRepairSummaryCsvHandler,
+  getPrinterInkReportHandler,
+  exportPrinterInkCsvHandler
 };

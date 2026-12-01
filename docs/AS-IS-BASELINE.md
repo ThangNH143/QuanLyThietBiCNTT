@@ -1,10 +1,10 @@
 # 7. AS-IS-BASELINE.md — Hiện trạng Thực tế của Hệ thống (DB + Code)
 
 > **Dự án:** Hệ thống Quản lý Thiết bị CNTT (`QuanLyThietBiCNTT`)  
-> **Phiên bản:** 1.10 (Triển khai Phase 6 `T6.1–T6.3`: Hàng đợi PDF 2 slot `docxReportService` + 2 Mẫu Word Bàn giao/Thu hồi, Bàn giao/Luân chuyển 1 bước + PDF `/assignments`, Sửa chữa nhiều linh kiện + 1-Click tháo linh kiện hỏng + 2 Mẫu PDF `/repairs` — chờ bổ sung ảnh chụp trình duyệt cho `🔒 GATE 6`)  
+> **Phiên bản:** 1.11 (Hoàn tất trọn bộ Phase 7 `T7.1–T7.3`: Migration `V008__seed_printer_supplies.sql` nạp 10 vật tư chuẩn, 18 SP `08_printer_ink.sql`, REST API `/api/v1/itam/printer-ink/*` + Tab 4 Báo cáo `/reports/printer-ink` & `/export` gắn `Idempotency-Key` & RBAC hủy phiếu nhập chỉ `admin`, giao diện 4 Tabs `/printer-ink` & Tab 4 Dashboard — sẵn sàng duyệt `🔒 GATE 7`)  
 > **Cập nhật lần cuối:** 2026-12-01  
-> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase6]`  
-> **Trạng thái:** ☑ Đã hoàn tất Phase 0–5; đã triển khai mã nguồn, kiểm thử Backend/Build/Audit cho Phase 6 (`T6.1–T6.3`) trên `QuanLyThietBiCNTT_DEV`; chờ chụp bộ ảnh giao diện & xem trước 4 PDF để chốt `🔒 GATE 6`.
+> **Xem thay đổi chi tiết tại:** `CHANGELOG.md` mục `[3.0.0-phase7]`  
+> **Trạng thái:** ☑ Đã hoàn tất Phase 0–6 (đã chốt commit Lần 30) & Phase 7 (`T7.1–T7.3`) trên `QuanLyThietBiCNTT_DEV` (`SchemaVersions = 8`, `PrinterSupplies = 10` vật tư chuẩn `stockQuantity = 0`, 22 bảng còn lại khớp 100% baseline); đã nghiệm thu đầy đủ test SQL/Backend/Build/Audit/Trình duyệt 3 vai trò + 10 ảnh chụp `docs/acceptance/images/phase-7/`, đang dừng chờ duyệt **`🔒 GATE 7`**.
 
 > [!CAUTION]
 > **Tài liệu này mô tả cái ĐANG CÓ, không phải cái sẽ làm.**
@@ -170,4 +170,4 @@ public/styles/main.css ; public/images/ (logo, nền bệnh viện, các icon PN
 ## 5. Phê duyệt Baseline (Điều kiện mở Phase 1 & Phase 2A)
 - ☑ Đã hoàn thành khảo sát 100% số liệu, schema, SP và source code thật (0 ô `CHƯA XÁC MINH`).
 - ☑ Chủ dự án đã duyệt toàn bộ quyết định bổ sung & xử lý Gap List `G1–G19` trong phiên 2026-11-20.
-- ☑ Đã hoàn tất **Phase 0** (`PHASE-0-REPORT.md`), **Phase 1A** (`PHASE-1A-REPORT.md`), **Phase 1B** (`PHASE-1B-REPORT.md`), **Phase 2A** (`PHASE-2A-REPORT.md`), **Phase 2B** (`PHASE-2B-REPORT.md`), **Phase 3** (`PHASE-3-REPORT.md`), **Phase 4** (`PHASE-4-REPORT.md`), **Phase 5** (`PHASE-5-REPORT.md`), và đã triển khai trọn bộ mã nguồn + kiểm thử API/Unit/Build cho **Phase 6 (`T6.1–T6.3`: Hàng đợi PDF 2 slot `-env:UserInstallation`, 2 mẫu Word Bàn giao/Thu hồi `templates/assignments/*.docx`, `/assignments` + Luân chuyển 1 bước + PDF, `/repairs` + tối đa 20 linh kiện kèm Bảo hành + 1-Click tháo & khóa linh kiện hỏng + tự điền `SystemSettings` + 2 mẫu PDF)** (`docs/acceptance/PHASE-6-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; đang chờ bổ sung chụp bộ ảnh giao diện 3 vai trò & 4 biểu mẫu PDF để chốt **`🔒 GATE 6`**.
+- ☑ Đã hoàn tất **Phase 0** (`PHASE-0-REPORT.md`), **Phase 1A** (`PHASE-1A-REPORT.md`), **Phase 1B** (`PHASE-1B-REPORT.md`), **Phase 2A** (`PHASE-2A-REPORT.md`), **Phase 2B** (`PHASE-2B-REPORT.md`), **Phase 3** (`PHASE-3-REPORT.md`), **Phase 4** (`PHASE-4-REPORT.md`), **Phase 5** (`PHASE-5-REPORT.md`), **Phase 6** (`PHASE-6-REPORT.md`, 14 ảnh giao diện & 4 PDF thật), và **Phase 7 (`T7.1–T7.3`: Migration `V008__seed_printer_supplies.sql` + 18 SP `08_printer_ink.sql` + SQL Test ROLLBACK, Backend `/api/v1/itam/printer-ink/*` + Tab 4 Dashboard `/reports/printer-ink` & `/export` gắn `Idempotency-Key` & phân quyền hủy phiếu nhập chỉ `admin`, Giao diện 4 Tabs `/printer-ink` + kích hoạt Tab 4 Dashboard kèm 10 ảnh 3 vai trò)** (`docs/acceptance/PHASE-7-REPORT.md`) trên `QuanLyThietBiCNTT_DEV`; đang dừng chờ duyệt **`🔒 GATE 7`**.

@@ -10,12 +10,15 @@ import validate from '../../../middleware/validate.js';
 import { requireRole } from '../../../middleware/authMiddleware.js';
 import {
   deviceUsageReportQuerySchema,
+  printerInkReportQuerySchema,
   repairReportQuerySchema
 } from './dashboard.validators.js';
 import {
   exportDeviceUsageCsvHandler,
+  exportPrinterInkCsvHandler,
   exportRepairSummaryCsvHandler,
   getDeviceUsageReportHandler,
+  getPrinterInkReportHandler,
   getRepairSummaryReportHandler,
   getSummaryHandler
 } from './dashboard.controller.js';
@@ -46,6 +49,17 @@ router.get(
   '/reports/repairs',
   validate({ query: repairReportQuerySchema }),
   asyncHandler(getRepairSummaryReportHandler)
+);
+
+router.get(
+  '/reports/printer-ink/export',
+  validate({ query: printerInkReportQuerySchema }),
+  asyncHandler(exportPrinterInkCsvHandler)
+);
+router.get(
+  '/reports/printer-ink',
+  validate({ query: printerInkReportQuerySchema }),
+  asyncHandler(getPrinterInkReportHandler)
 );
 
 export default router;

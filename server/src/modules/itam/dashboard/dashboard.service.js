@@ -181,8 +181,103 @@ export async function getRepairSummaryReport(filters = {}, options = {}) {
   };
 }
 
+/**
+ * Executes `dbo.sp_Reports_PrinterInk` (5 recordsets):
+ *  - recordsets[0][0]: `kpi` ({ totalServices, refillCount, replaceDrumCount, replaceCartridgeCount, totalSuppliesConsumed, negativeStockSuppliesCount })
+ *  - recordsets[1]: `summaryByDept`
+ *  - recordsets[2]: `summaryBySupply`
+ *  - recordsets[3]: `items` (up to 5000 rows)
+ *  - recordsets[4][0]: `{ totalItems, returnedItems, truncated }`
+ */
+export async function getPrinterInkReport(filters = {}, options = {}) {
+  const pool = await (options.pool || defaultPoolPromise);
+  const sqlLib = options.sql || defaultSql;
+
+  const result = await pool
+    .request()
+    .input('pStartDate', sqlLib.Date, filters.startDate ? new Date(`${filters.startDate}T00:00:00Z`) : null)
+    .input('pEndDate', sqlLib.Date, filters.endDate ? new Date(`${filters.endDate}T00:00:00Z`) : null)
+    .input('pDeptId', sqlLib.Int, filters.deptId ?? null)
+    .input('pSupplyType', sqlLib.VarChar(30), filters.supplyType ?? null)
+    .input('pMaxRows', sqlLib.Int, 5000)
+    .execute('dbo.sp_Reports_PrinterInk');
+
+  const recordsets = result?.recordsets || [];
+  const rawKpi = recordsets[0]?.[0] || {};
+  const kpi = {
+    totalServices: Number(rawKpi.totalServices ?? 0),
+    refillCount: Number(rawKpi.refillCount ?? 0),
+    replaceDrumCount: Number(rawKpi.replaceDrumCount ?? 0),
+    replaceCartridgeCount: Number(rawKpi.replaceCartridgeCount ?? 0),
+    totalSuppliesConsumed: Number(rawKpi.totalSuppliesConsumed ?? 0),
+    negativeStockSuppliesCount: Number(rawKpi.negativeStockSuppliesCount ?? 0)
+  };
+
+  const summaryByDept = (recordsets[1] || []).map((row) => ({
+    deptId: row.deptId,
+    deptCode: row.deptCode,
+    deptName: row.deptName,
+    totalServices: Number(row.totalServices ?? 0),
+    refillCount: Number(row.refillCount ?? 0),
+    replaceDrumCount: Number(row.replaceDrumCount ?? 0),
+    replaceCartridgeCount: Number(row.replaceCartridgeCount ?? 0),
+    totalSuppliesConsumed: Number(row.totalSuppliesConsumed ?? 0)
+  }));
+
+  const summaryBySupply = (recordsets[2] || []).map((row) => ({
+    supplyId: row.supplyId,
+    supplyCode: row.supplyCode,
+    supplyName: row.supplyName,
+    supplyType: row.supplyType,
+    unit: row.unit,
+    totalConsumed: Number(row.totalConsumed ?? 0),
+    serviceCount: Number(row.serviceCount ?? 0),
+    currentStock: Number(row.currentStock ?? 0),
+    minStockThreshold: Number(row.minStockThreshold ?? 2)
+  }));
+
+  const items = (recordsets[3] || []).map((row) => ({
+    logId: row.logId,
+    serviceDate: row.serviceDate,
+    deviceId: row.deviceId,
+    deviceCode: row.deviceCode,
+    deviceName: row.deviceName,
+    deptId: row.deptId,
+    deptCode: row.deptCode,
+    deptName: row.deptName,
+    actionType: row.actionType,
+    pageCounter:
+      row.pageCounter !== null && row.pageCounter !== undefined ? Number(row.pageCounter) : null,
+    senderName: row.senderName ?? null,
+    technicianId: row.technicianId ?? null,
+    technicianName: row.technicianName ?? null,
+    itemsSummary: row.itemsSummary || 'Không tiêu hao vật tư',
+    totalSuppliesConsumed: Number(row.totalSuppliesConsumed ?? 0),
+    note: row.note ?? null
+  }));
+
+  const rawMeta = recordsets[4]?.[0] || {};
+  const meta = {
+    totalItems: Number(rawMeta.totalItems ?? items.length),
+    returnedItems: Number(rawMeta.returnedItems ?? items.length),
+    truncated: Boolean(rawMeta.truncated),
+    filters
+  };
+
+  return {
+    data: {
+      kpi,
+      summaryByDept,
+      summaryBySupply,
+      items
+    },
+    meta
+  };
+}
+
 export default {
   getDashboardSummary,
   getDeviceUsageReport,
-  getRepairSummaryReport
+  getRepairSummaryReport,
+  getPrinterInkReport
 };

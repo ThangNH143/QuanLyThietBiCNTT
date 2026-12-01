@@ -52,7 +52,19 @@ export const repairReportQuerySchema = z.object({
   delimiter: optionalDelimiter
 });
 
+export const printerInkReportQuerySchema = z.object({
+  startDate: optionalIsoDate,
+  endDate: optionalIsoDate,
+  deptId: optionalPositiveInt,
+  supplyType: z
+    .enum(['all', 'toner', 'cartridge', 'drum', 'fuser', 'roller', 'other', ''])
+    .optional()
+    .transform((val) => (!val || val === 'all' ? null : val)),
+  delimiter: optionalDelimiter
+});
+
 export default {
   deviceUsageReportQuerySchema,
-  repairReportQuerySchema
+  repairReportQuerySchema,
+  printerInkReportQuerySchema
 };

@@ -15,13 +15,14 @@ import hardwareUnitsRoutes from './hardware-units/hardwareUnits.routes.js';
 import deviceHardwareRoutes from './device-hardware/deviceHardware.routes.js';
 import assignmentsRoutes from './assignments/assignments.routes.js';
 import repairsRoutes from './repairs/repairs.routes.js';
+import printerInkRoutes from './printer-ink/printerInk.routes.js';
 
 const itamRouter = Router();
 
 // Dashboard KPI & Multi-Dimensional Reports (`/api/v1/itam/dashboard/*`)
 itamRouter.use('/dashboard', dashboardRoutes);
 
-// ITAM Master Data, Devices, Hardware Hub, Assignments & Repairs (`/api/v1/itam/*`)
+// ITAM Master Data, Devices, Hardware Hub, Assignments, Repairs & Printer-Ink (`/api/v1/itam/*`)
 itamRouter.use('/device-types', deviceTypesRoutes);
 itamRouter.use('/devices', devicesRoutes);
 itamRouter.use('/hardware-types', hardwareTypesRoutes);
@@ -30,5 +31,6 @@ itamRouter.use('/hardware-units', hardwareUnitsRoutes);
 itamRouter.use('/device-hardware', deviceHardwareRoutes);
 itamRouter.use('/assignments', assignmentsRoutes);
 itamRouter.use('/repairs', repairsRoutes);
+itamRouter.use('/printer-ink', printerInkRoutes);
 
 export default itamRouter;

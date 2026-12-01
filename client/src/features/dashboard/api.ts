@@ -155,6 +155,71 @@ export interface RepairReportData {
   items: RepairReportItemRow[];
 }
 
+export interface PrinterInkReportKpi {
+  totalServices: number;
+  refillCount: number;
+  replaceDrumCount: number;
+  replaceCartridgeCount: number;
+  totalSuppliesConsumed: number;
+  negativeStockSuppliesCount: number;
+}
+
+export interface PrinterInkDeptSummaryRow {
+  deptId: number | null;
+  deptCode: string;
+  deptName: string;
+  totalServices: number;
+  refillCount: number;
+  replaceDrumCount: number;
+  replaceCartridgeCount: number;
+  totalSuppliesConsumed: number;
+}
+
+export interface PrinterInkSupplySummaryRow {
+  supplyId: number;
+  supplyCode: string;
+  supplyName: string;
+  supplyType: string;
+  unit: string;
+  totalConsumed: number;
+  serviceCount: number;
+  currentStock: number;
+  minStockThreshold: number;
+}
+
+export interface PrinterInkReportItemRow {
+  logId: number;
+  serviceDate: string;
+  deviceId: number;
+  deviceCode: string;
+  deviceName: string;
+  deptId: number | null;
+  deptCode: string | null;
+  deptName: string;
+  actionType: 'refill' | 'replace_cartridge' | 'replace_drum' | 'replace_part' | 'maintenance';
+  pageCounter: number | null;
+  senderName: string | null;
+  technicianId: number | null;
+  technicianName: string | null;
+  itemsSummary: string;
+  totalSuppliesConsumed: number;
+  note: string | null;
+}
+
+export interface PrinterInkReportData {
+  kpi: PrinterInkReportKpi;
+  summaryByDept: PrinterInkDeptSummaryRow[];
+  summaryBySupply: PrinterInkSupplySummaryRow[];
+  items: PrinterInkReportItemRow[];
+}
+
+export interface PrinterInkReportFilters {
+  startDate?: string;
+  endDate?: string;
+  deptId?: number | null;
+  supplyType?: string | null;
+}
+
 export interface DropdownOptionItem {
   id: number;
   code: string;
@@ -236,6 +301,30 @@ export function buildRepairCsvUrl(
     deptId: filters.deptId ?? undefined,
     status: filters.status && filters.status !== 'all' ? filters.status : undefined,
     technicianId: filters.technicianId ?? undefined,
+    delimiter: delimiter === 'semicolon' ? 'semicolon' : undefined
+  });
+}
+
+export function fetchPrinterInkReport(
+  filters: PrinterInkReportFilters
+): Promise<{ data: PrinterInkReportData; meta?: ApiMeta }> {
+  return apiClient.getPaged<PrinterInkReportData>('/api/v1/itam/dashboard/reports/printer-ink', {
+    startDate: filters.startDate || undefined,
+    endDate: filters.endDate || undefined,
+    deptId: filters.deptId ?? undefined,
+    supplyType: filters.supplyType && filters.supplyType !== 'all' ? filters.supplyType : undefined
+  });
+}
+
+export function buildPrinterInkCsvUrl(
+  filters: PrinterInkReportFilters,
+  delimiter: 'comma' | 'semicolon' = 'comma'
+): string {
+  return buildApiUrl('/api/v1/itam/dashboard/reports/printer-ink/export', {
+    startDate: filters.startDate || undefined,
+    endDate: filters.endDate || undefined,
+    deptId: filters.deptId ?? undefined,
+    supplyType: filters.supplyType && filters.supplyType !== 'all' ? filters.supplyType : undefined,
     delimiter: delimiter === 'semicolon' ? 'semicolon' : undefined
   });
 }

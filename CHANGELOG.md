@@ -4,6 +4,32 @@
 
 ---
 
+## [3.0.0-phase7] — 2026-12-01 (Hoàn tất Phase 7: Module Máy in, Kho Vật tư Mực, Phiếu nhập kho & Báo cáo Tab 4 Dashboard — Chờ duyệt `🔒 GATE 7`)
+
+> **Trạng thái:** hoàn tất trọn bộ `T7.1` → `T7.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `migrate.js` chạy 2 lần idempotent (`SchemaVersions = 8`, `V008` nạp 10 vật tư chuẩn `stockQuantity = 0`); SQL test `08_printer_ink.test.sql` đạt `4/4` khối `ROLLBACK PASS`; `48/48` Backend tests tuần tự (`npm --workspace=server test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer`) trên Desktop `1440×900` đạt `0` lỗi Console & `0` CDN ngoài Internet kèm đủ **10 ảnh minh chứng** (`docs/acceptance/images/phase-7/01..10-*.png`); `self-audit.mjs --all` đạt `0` findings trên `311` files; `rowCounts` 24 bảng khớp 100% (`NFR-06`, `MISMATCH=false`).
+
+### Added
+- `db/sql/migrations/V008__seed_printer_supplies.sql` — migration nạp idempotent 10 vật tư mực/trống/hộp mực/sấy/rulo bệnh viện phổ biến (`MUC-12A`, `MUC-85A`, `MUC-BR2385`, `HOP-12A`, `HOP-325`, `HOP-TN2385`, `DRUM-12A`, `DRUM-DR2385`, `SAYS-2900`, `RU-KEO-GIAY`) với `stockQuantity = 0` (`T7.1`).
+- `db/sql/procedures/08_printer_ink.sql` — 18 Stored Procedures chuẩn SQL Server 2019 compat `140` (`sp_PrinterProfiles_RecalculateCounters`, `sp_Printers_{GetPaged,UpsertProfile}`, `sp_PrinterSupplies_{GetPaged,GetDropdown,Create,Update,ToggleStatus}`, `sp_PrinterStockReceipts_{GetPaged,GetById,Create,Cancel}`, `sp_PrinterStockMovements_GetPaged`, `sp_PrinterServiceLogs_{GetPaged,GetById,Create,Cancel,GetStatsByDepartment}`, `sp_Reports_PrinterInk`): nhận diện máy in 100% qua `DeviceTypes.isPrinter = 1` (không hardcode ID), đảm bảo `receiptCode` duy nhất khi `isCanceled = 0`, mọi biến động tồn kho cộng/trừ tương đối (cho phép tồn âm) và ghi sổ cái bất biến `dbo.PrinterStockMovements`, hủy mềm bắt buộc `cancelReason` tự động hoàn kho và tính lại bộ đếm Drum/Hộp mực theo ngưỡng trong `dbo.SystemSettings` (`T7.1`).
+- `db/tests/08_printer_ink.test.sql` — 4 khối kiểm thử SQL cô lập trong `BEGIN TRANSACTION ... ROLLBACK` (chu trình đầy đủ nhập/xuất tồn âm/cảnh báo Drum/hủy mềm hoàn kho & tính lại bộ đếm, chặn trùng `receiptCode`, chặn hủy 2 lần, chặn máy không phải `isPrinter = 1`) (`T7.1`).
+- `server/src/modules/itam/printer-ink/printerInk.{validators,service,controller,routes}.js` & `server/tests/itam/printerInk.test.js` — trọn bộ REST API `/api/v1/itam/printer-ink/*` gắn `Idempotency-Key` chống bấm đúp cho `POST /receipts` và `POST /logs` (thiếu trả `400`, trùng payload trả replay, khác payload trả `409`), phân quyền chặt `PATCH /receipts/:id/cancel` chỉ `admin` (`technician` bị `403 FORBIDDEN`), ghi đầy đủ `AuditLogs` (`appCode = 'itam'`) (`T7.2`).
+- `client/src/features/printer-ink/{api.ts,PrinterInkPage.tsx,PrintersTab.tsx,ServiceLogsTab.tsx,SuppliesTab.tsx,ReceiptsTab.tsx,components/PrinterProfileModal.tsx,components/QuickServiceModal.tsx,components/SupplyModal.tsx,components/MovementsModal.tsx,components/ReceiptModal.tsx}` — giao diện 4 Tabs `/printer-ink`: (1) Danh sách Máy in & Bơm mực 1-Click có `pageCounter` + cảnh báo tồn âm & Drum/Hộp mực, (2) Nhật ký Dịch vụ & Hủy mềm kèm `requireReason`, (3) Kho Vật tư tô đỏ nổi bật tồn âm (`< 0`) + Modal Sổ cái bất biến, (4) Phiếu nhập kho theo `receiptCode` duy nhất (nút Hủy phiếu chỉ hiện với `admin`) (`T7.3`).
+- `client/src/features/dashboard/PrinterInkReportTab.tsx` — kích hoạt Báo cáo Đa chiều Máy in & Tiêu hao Vật tư Mực (Tab 4 Dashboard `/reports/printer-ink`) gồm 4 thẻ KPI, bảng tổng hợp theo Khoa/Phòng & theo Vật tư (tô đỏ tồn âm), bảng chi tiết phân trang, Xuất CSV UTF-8 BOM (`,` & `;`) và In báo cáo A4 (`<PrintHeader>`) (`T7.3`).
+- `docs/acceptance/PHASE-7-REPORT.md` & `docs/acceptance/images/phase-7/01..10-*.png` — hồ sơ nghiệm thu `🔒 GATE 7` kèm 10 ảnh chụp trực quan 4 Tabs `/printer-ink` + Modal Bơm mực 1-Click + Tab 4 Dashboard ở đủ 3 vai trò (`admin`, `technician`, `viewer`) và đối chiếu `rowCounts` 24 bảng.
+
+### Changed
+- `server/src/modules/itam/index.js` — gắn router `/printer-ink`.
+- `server/src/modules/itam/dashboard/dashboard.{validators,service,controller,routes}.js` — bổ sung `GET /api/v1/itam/dashboard/reports/printer-ink` & `GET /api/v1/itam/dashboard/reports/printer-ink/export` (CSV UTF-8 BOM `,`/`;`).
+- `client/src/features/dashboard/{api.ts,DashboardPage.tsx}` — kích hoạt Tab 4 `4. BC Máy in & Mực`, bỏ placeholder Phase 7 và bổ sung lối tắt nhanh tới `/reports/printer-ink` & `/printer-ink`.
+- `client/src/app/router.tsx` — gắn `<PrinterInkPage />` tại `/printer-ink`, gỡ `UpcomingPhasePlaceholder` và cập nhật `ROUTE_TITLES`.
+- `server/docs/openapi.yaml` — nâng phiên bản lên `3.0.0-phase7` và bổ sung đầy đủ tài liệu cho toàn bộ endpoint `/itam/printer-ink/*` và `/itam/dashboard/reports/printer-ink[/export]`.
+
+### Docs (nhật ký chỉnh sửa theo `PROJECT-RULES.md` mục 9)
+- `docs/AS-IS-BASELINE.md` v1.10 → v1.11 — mục đầu trang & mục 5: ghi nhận hoàn tất Phase 7 (`V008`, `08_printer_ink.sql`, 10 vật tư chuẩn, `/printer-ink` & Tab 4 Dashboard) — Lý do: đồng bộ hiện trạng hệ thống — Ảnh hưởng: chuẩn bị chốt `🔒 GATE 7`.
+- `CHANGELOG.md` — thêm mục `[3.0.0-phase7]` này.
+
+---
+
 ## [3.0.0-phase6] — 2026-12-01 (Hoàn tất Phase 6: Hàng đợi PDF 2 Slot & 2 Mẫu Word Bàn giao/Thu hồi, Bàn giao/Luân chuyển 1 Bước + PDF `/assignments`, Sửa chữa Nhiều Linh kiện + 1-Click Tháo Linh kiện Hỏng + 2 Mẫu PDF `/repairs` — Chờ duyệt `🔒 GATE 6`)
 
 > **Trạng thái:** hoàn tất trọn bộ `T6.1` → `T6.3` trên nhánh `feature/v3.0` cho DB `QuanLyThietBiCNTT_DEV`; **0 thao tác lên Production `QuanLyThietBiCNTT`**; `47/47` Backend tests tuần tự (`npm --workspace=server test`), `11/11` Vitest, `tsc --noEmit`, `vite build` đạt `PASS`; kiểm thử trình duyệt trực tiếp 3 vai trò (`admin`/`technician`/`viewer`) trên Desktop `1440×900` đạt `0` lỗi Console & `0` CDN ngoài Internet kèm đủ **14 ảnh minh chứng** (10 ảnh giao diện & 4 ảnh xem trước trực quan cả 4 biểu mẫu PDF thật trong `docs/acceptance/images/phase-6/`); `self-audit.mjs --all` đạt `0` findings trên `291` files; `rowCounts` 24 bảng khớp 100% (`NFR-06`). Lưu ý: máy phát triển local không cài `soffice.exe` (`AS-IS-BASELINE.md` mục 1) nên đường dẫn CLI LibreOffice 2 slot được kiểm thử qua tiến trình con mô phỏng thật (`10` job song song, `429` vượt queue `20`, timeout `taskkill /T /F`) còn kết xuất PDF thật trên máy DEV dùng fallback Microsoft Word COM (chỉ bật ở non-production khi thiếu `soffice.exe`).

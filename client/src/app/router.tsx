@@ -30,6 +30,7 @@ import { HardwarePage } from '../features/hardware/HardwarePage';
 import { DevicesPage } from '../features/devices/DevicesPage';
 import { AssignmentsPage } from '../features/assignments/AssignmentsPage';
 import { RepairsPage } from '../features/repairs/RepairsPage';
+import { PrinterInkPage } from '../features/printer-ink/PrinterInkPage';
 import { HOSPITAL_NAVIGATION } from './navigation';
 
 const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -46,8 +47,8 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Thống kê số ca, giờ sửa chữa & chi phí dự kiến theo Khoa/Phòng'
   },
   '/reports/printer-ink': {
-    title: 'Báo cáo Máy in & Vật tư Mực (Phase 7)',
-    subtitle: 'Thống kê bơm mực, thay Drum & Hộp mực'
+    title: 'Báo cáo Máy in & Tiêu hao Vật tư Mực',
+    subtitle: 'Thống kê bơm mực, thay Drum / Hộp mực, vật tư tiêu hao & đối chiếu tồn kho'
   },
   '/departments': {
     title: 'Danh mục Khoa / Phòng & Nhân sự Bệnh viện',
@@ -73,6 +74,10 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: 'Quản lý Sửa chữa Nhiều Linh kiện & 2 Mẫu PDF',
     subtitle: 'Chọn tối đa 20 linh kiện kèm Bảo hành, 1-Click tháo linh kiện hỏng & xuất 2 biểu mẫu PDF'
   },
+  '/printer-ink': {
+    title: 'Quản lý Máy in, Kho Vật tư Mực & Bơm mực 1-Click',
+    subtitle: '4 Tabs: Máy in & Bơm mực · Nhật ký & Hủy mềm · Kho Vật tư (Tồn âm) · Phiếu nhập kho'
+  },
   '/admin/accounts': {
     title: 'Quản trị — Tài khoản Đăng nhập SSO',
     subtitle: 'Phân quyền 3 vai trò Admin / Technician / Viewer & cấp mật khẩu tạm'
@@ -86,24 +91,6 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Truy vết thao tác đa-WebApp (`core` / `itam`) lưu trữ 24 tháng'
   }
 };
-
-function UpcomingPhasePlaceholder({
-  title,
-  phaseLabel
-}: {
-  title: string;
-  phaseLabel: string;
-}): React.ReactElement {
-  return (
-    <div className="bvlk-card p-8 text-center">
-      <h2 className="text-base font-bold text-[#00548F]">{title}</h2>
-      <p className="mt-1.5 text-xs text-[#64748B]">
-        Phân hệ này sẽ được triển khai ở <strong>{phaseLabel}</strong> theo kế hoạch{' '}
-        <code>docs/IMPLEMENTATION-PLAN.md</code>.
-      </p>
-    </div>
-  );
-}
 
 function AuthenticatedShellLayout(): React.ReactElement {
   const {
@@ -280,11 +267,8 @@ export function AppRouter(): React.ReactElement {
           <Route path="/assignments" element={<AssignmentsPage />} />
           <Route path="/repairs" element={<RepairsPage />} />
 
-          {/* Upcoming Phase 7 placeholder */}
-          <Route
-            path="/printer-ink"
-            element={<UpcomingPhasePlaceholder title="Quản lý Máy in, Phiếu nhập Mực & Bơm mực" phaseLabel="Phase 7 (T7.1–T7.3)" />}
-          />
+          {/* Phase 7 — Printer Ink Management (4 Tabs: Printers, Logs, Supplies, Receipts) */}
+          <Route path="/printer-ink" element={<PrinterInkPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
